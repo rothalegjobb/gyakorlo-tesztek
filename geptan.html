@@ -5,25 +5,23 @@
 <title>Gyakorló teszt</title>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <style>
-  :root{
-    --orange:#f4511e; --red:#e53935; --green:#2e7d32; --dark:#424242;
-    --gray:#757575; --line:#d0d0d0; --bg:#7a7a7a;
-  }
+  :root{--orange:#f4511e;--red:#e53935;--green:#2e7d32;--amber:#ef8f00;--dark:#424242;--gray:#757575}
   *{box-sizing:border-box}
   body{margin:0;font-family:Roboto,"Segoe UI",Arial,sans-serif;color:#212121;background:#eceff1;font-size:15px}
-  button{font-family:inherit}
+  button{font-family:inherit;color:inherit}
 
   /* ---------- főmenü ---------- */
   .topbar{background:#fff;border-bottom:1px solid #ddd;padding:14px 28px;display:flex;align-items:center;gap:14px}
-  .topbar .logo{width:34px;height:34px;border-radius:6px;background:var(--orange);color:#fff;display:grid;place-items:center;font-weight:700}
+  .topbar .logo{width:34px;height:34px;border-radius:6px;background:var(--orange);color:#fff;display:grid;place-items:center;font-weight:700;flex:none}
   .topbar h1{font-size:19px;font-weight:500;margin:0}
   .topbar small{color:var(--gray)}
+  .back{color:var(--orange);text-decoration:none;font-size:13px;font-weight:500;margin-left:auto;white-space:nowrap}
   .wrap{max-width:900px;margin:28px auto;padding:0 18px}
   .panel{background:#fff;border-radius:6px;box-shadow:0 1px 3px rgba(0,0,0,.12);margin-bottom:20px}
   .panel h2{font-size:16px;font-weight:500;margin:0;padding:14px 20px;border-bottom:1px solid #eee;background:#f5f5f5;border-radius:6px 6px 0 0}
-  .settings{display:flex;flex-wrap:wrap;gap:26px;padding:16px 20px;align-items:center}
+  .settings{display:flex;flex-wrap:wrap;gap:20px 26px;padding:16px 20px;align-items:center}
   .settings label{display:flex;align-items:center;gap:8px;color:#424242}
-  .settings select{padding:5px 8px;border:1px solid #bbb;border-radius:4px;font-size:14px}
+  .settings select{padding:5px 8px;border:1px solid #bbb;border-radius:4px;font-size:14px;background:#fff}
   .lec{display:flex;align-items:center;gap:16px;padding:14px 20px;border-bottom:1px solid #f0f0f0;cursor:pointer;transition:background .15s}
   .lec:last-child{border-bottom:none}
   .lec:hover{background:#fff3ef}
@@ -33,7 +31,7 @@
   .lec .t span{color:var(--gray);font-size:13px}
   .badge{display:inline-block;background:#fff3e0;color:#e65100;border:1px solid #ffcc80;font-size:11px;font-weight:500;padding:1px 7px;border-radius:10px;margin-left:8px;vertical-align:1px}
   .lec .best{font-size:12px;color:var(--gray);text-align:right;min-width:90px}
-  .btn{background:#e0e0e0;border:none;border-radius:3px;padding:9px 14px;font-size:13px;font-weight:500;letter-spacing:.3px;text-transform:uppercase;cursor:pointer;color:#212121}
+  .btn{background:#e0e0e0;border:none;border-radius:3px;padding:9px 14px;font-size:13px;font-weight:500;letter-spacing:.3px;text-transform:uppercase;cursor:pointer}
   .btn:hover{background:#d0d0d0}
   .btn.primary{background:var(--orange);color:#fff}
   .btn.primary:hover{background:#e64a19}
@@ -44,7 +42,7 @@
   .backdrop.show{display:flex}
   .modal{background:#fff;width:960px;max-width:100%;border-radius:8px;box-shadow:0 8px 30px rgba(0,0,0,.35);overflow:hidden}
   .modal.full{width:100%;min-height:calc(100vh - 52px)}
-  .mhead{background:#f5f5f5;padding:12px 16px 12px 16px;display:flex;align-items:center}
+  .mhead{background:#f5f5f5;padding:12px 16px;display:flex;align-items:center}
   .mhead .title{font-size:18px;font-weight:500;flex:1}
   .mhead .timer{font-size:18px;font-weight:500;margin-right:22px}
   .mhead .timer.low{color:var(--red)}
@@ -57,11 +55,14 @@
   .tab.cur{color:#212121;font-weight:500}
   .tab.cur::after{content:"";position:absolute;left:4px;right:4px;bottom:0;height:2px;background:var(--orange)}
   .tab.cur.done .sq{background:none;color:#212121}
-  .qbody{padding:30px 40px 10px 40px}
+  .qbody{padding:30px 40px 10px}
   .qtop{display:flex;align-items:flex-start;gap:20px}
   .qtext{flex:1;font-size:17px;font-weight:500;line-height:1.35}
+  .req{color:var(--red);margin-right:3px}
   .pts{background:#eee;padding:3px 7px;font-size:13px;white-space:nowrap}
   .hint{color:var(--gray);font-size:13px;text-align:center;margin:16px 0 12px}
+
+  /* igaz/hamis */
   .markall{display:flex;align-items:center;gap:10px;padding:4px 12px;font-size:15px}
   .arrow-down,.arrow-up{width:0;height:0;border-left:25px solid transparent;border-right:25px solid transparent;margin-left:10px}
   .arrow-down{border-top:9px solid #444;margin-bottom:10px}
@@ -71,45 +72,85 @@
   .box{width:18px;height:18px;border:2px solid #616161;border-radius:2px;cursor:pointer;flex:none;display:grid;place-items:center;background:#fff;padding:0}
   .box svg{display:none}
   .box.ok.on{background:var(--orange);border-color:var(--orange)}
-  .box.ok.on svg{display:block}
+  .box.ok.on svg,.box.no.on svg{display:block}
   .box.no.on{border-color:var(--red)}
-  .box.no.on svg{display:block}
   .mk-ok{width:18px;height:18px;background:var(--orange);border-radius:2px;display:grid;place-items:center;cursor:pointer;border:none;padding:0}
   .mk-no{width:20px;height:20px;display:grid;place-items:center;cursor:pointer;background:none;border:none;padding:0}
+
+  /* egy helyes válasz */
+  .radio{display:flex;align-items:center;gap:14px;width:100%;text-align:left;border:1px solid #c7c7c7;border-radius:4px;padding:14px;margin-bottom:10px;background:#fff;cursor:pointer;font-size:15px;line-height:1.35}
+  .radio:hover{background:#fafafa}
+  .radio .dot{width:20px;height:20px;border:2px solid #616161;border-radius:50%;flex:none;display:grid;place-items:center}
+  .radio.on{border-color:var(--orange);background:#fff7f4}
+  .radio.on .dot{border-color:var(--orange)}
+  .radio.on .dot::after{content:"";width:10px;height:10px;border-radius:50%;background:var(--orange)}
+
+  /* csoportosítás */
+  .pool{border:2px dashed #c7c7c7;border-radius:6px;padding:10px;min-height:58px;margin-bottom:14px;background:#fafafa}
+  .zone-title{font-size:12px;font-weight:500;color:var(--gray);text-transform:uppercase;letter-spacing:.4px;margin:0 2px 8px}
+  .chips{display:flex;flex-wrap:wrap;gap:8px;min-height:34px}
+  .chip-i{background:#fff;border:1px solid #bdbdbd;border-radius:4px;padding:7px 11px;font-size:14px;cursor:grab;user-select:none;-webkit-user-select:none;touch-action:none;box-shadow:0 1px 2px rgba(0,0,0,.08);line-height:1.3}
+  .chip-i.sel{border-color:var(--orange);box-shadow:0 0 0 2px var(--orange)}
+  .chip-i.lift{opacity:.35}
+  .ghost{position:fixed;z-index:100;pointer-events:none;transform:translate(-50%,-50%) rotate(-2deg);box-shadow:0 6px 18px rgba(0,0,0,.25);border-color:var(--orange)}
+  .groups{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}
+  .group{border:1px solid #c7c7c7;border-radius:6px;padding:10px;min-height:110px;background:#fff;transition:background .12s,border-color .12s}
+  .group .zone-title{color:#424242;font-size:13px;text-transform:none;letter-spacing:0;border-bottom:1px solid #eee;padding-bottom:6px}
+  .group.hover,.pool.hover{background:#fff3ef;border-color:var(--orange)}
+  .group.target{cursor:pointer;border-color:var(--orange);border-style:dashed}
+  .empty-hint{color:#bdbdbd;font-size:13px;align-self:center}
+
   .mfoot{display:flex;justify-content:flex-end;gap:10px;padding:14px 24px 18px}
   .mfoot .left{flex:1;color:var(--gray);font-size:13px;align-self:center}
 
   /* ---------- eredmény ---------- */
-  .res-sum{display:flex;flex-wrap:wrap;gap:16px;padding:24px 32px 8px}
-  .stat{flex:1;min-width:150px;border:1px solid #e3e3e3;border-radius:6px;padding:14px 16px}
-  .stat .v{font-size:26px;font-weight:500}
-  .stat .l{font-size:12px;color:var(--gray);text-transform:uppercase;letter-spacing:.4px;margin-top:2px}
-  .grade-1{color:var(--red)} .grade-2{color:#ef6c00} .grade-3{color:#f9a825} .grade-4{color:#558b2f} .grade-5{color:var(--green)}
-  .filters{display:flex;gap:6px;padding:14px 32px 4px;flex-wrap:wrap}
-  .chip{border:1px solid #ccc;background:#fff;border-radius:16px;padding:6px 14px;font-size:13px;cursor:pointer}
-  .chip.on{background:var(--dark);color:#fff;border-color:var(--dark)}
-  .legend{padding:6px 32px 0;font-size:12px;color:var(--gray);display:flex;gap:16px;flex-wrap:wrap}
-  .legend i{display:inline-block;width:12px;height:12px;border-radius:2px;vertical-align:-2px;margin-right:4px}
-  .rq{margin:14px 32px;border:1px solid #e0e0e0;border-radius:6px;overflow:hidden}
-  .rq-h{display:flex;gap:12px;align-items:flex-start;padding:12px 16px;background:#fafafa;border-bottom:1px solid #eee}
-  .rq-h .n{font-weight:500;color:var(--gray);min-width:26px}
-  .rq-h .q{flex:1;font-weight:500}
-  .rq-h .p{font-size:13px;padding:2px 8px;border-radius:10px;white-space:nowrap}
-  .p.full{background:#e8f5e9;color:var(--green)} .p.part{background:#fff3e0;color:#e65100} .p.zero{background:#ffebee;color:var(--red)}
-  .rq-h .src{font-size:11px;color:#9e9e9e;display:block;font-weight:400;margin-top:2px}
-  .ro{display:flex;align-items:center;gap:12px;padding:10px 16px;border-top:1px solid #f2f2f2;font-size:14px}
-  .ro:first-of-type{border-top:none}
-  .ro.good{background:#f1f8f1}
-  .ro.bad{background:#fdecec}
-  .ro.empty{background:#fff8e1}
-  .ro .txt{flex:1}
-  .ro .col{width:92px;font-size:12px;color:var(--gray);text-align:center;flex:none}
-  .ro .col b{display:block;font-size:20px;line-height:1.1;margin-top:2px}
-  .ok-c{color:var(--orange)} .no-c{color:var(--red)} .em-c{color:#9e9e9e}
-  .ro .verdict{width:70px;font-size:12px;font-weight:500;text-align:right;flex:none}
-  .verdict.good{color:var(--green)} .verdict.bad{color:var(--red)} .verdict.empty{color:#b28704}
+  .rhead{display:flex;align-items:center;gap:26px;padding:26px 32px 18px;flex-wrap:wrap}
+  .ring{width:120px;height:120px;border-radius:50%;flex:none;display:grid;place-items:center}
+  .ring>div{width:96px;height:96px;border-radius:50%;background:#fff;display:grid;place-items:center;text-align:center}
+  .ring b{font-size:26px;font-weight:500;display:block;line-height:1}
+  .ring span{font-size:11px;color:var(--gray)}
+  .rinfo .big{font-size:24px;font-weight:500}
+  .rinfo .grade{font-size:16px;font-weight:500;margin:4px 0 8px}
+  .rinfo .meta{color:var(--gray);font-size:13px;display:flex;gap:14px;flex-wrap:wrap}
+  .c1{color:var(--red)} .c2{color:#ef6c00} .c3{color:#c79100} .c4{color:#558b2f} .c5{color:var(--green)}
+  .typesum{display:flex;gap:10px;padding:0 32px 12px;flex-wrap:wrap}
+  .typesum div{background:#f5f5f5;border-radius:4px;padding:6px 10px;font-size:13px;color:#424242}
+  .typesum b{font-weight:500}
+  .bar{display:flex;gap:6px;padding:4px 32px 14px;flex-wrap:wrap;border-bottom:1px solid #eee}
+  .fchip{border:1px solid #ccc;background:#fff;border-radius:16px;padding:6px 14px;font-size:13px;cursor:pointer}
+  .fchip.on{background:var(--dark);color:#fff;border-color:var(--dark)}
+  .rlist{padding:6px 0 4px}
+  .rq{border-bottom:1px solid #f0f0f0}
+  .rq-h{display:flex;gap:12px;align-items:center;padding:13px 32px;cursor:pointer;width:100%;background:none;border:none;text-align:left;font-size:15px}
+  .rq-h:hover{background:#fafafa}
+  .st{width:24px;height:24px;border-radius:50%;flex:none;display:grid;place-items:center;color:#fff;font-size:13px;font-weight:700}
+  .st.full{background:var(--green)} .st.part{background:var(--amber)} .st.zero{background:var(--red)}
+  .rq-h .n{color:var(--gray);min-width:22px;font-size:14px}
+  .rq-h .q{flex:1;line-height:1.35}
+  .rq-h .tt{display:block;font-size:11px;color:#9e9e9e;margin-top:2px}
+  .rq-h .p{font-size:13px;font-weight:500;white-space:nowrap;color:#424242}
+  .rq-h .chev{color:#9e9e9e;transition:transform .15s;font-size:12px}
+  .rq.open .chev{transform:rotate(90deg)}
+  .rq-b{display:none;padding:0 32px 16px 68px}
+  .rq.open .rq-b{display:block}
+  .line{display:flex;align-items:flex-start;gap:10px;padding:8px 0;border-top:1px solid #f4f4f4;font-size:14px;line-height:1.35}
+  .grp-h + .line{border-top:none}
+  .ic{width:18px;flex:none;text-align:center;font-weight:700}
+  .ic.g{color:var(--green)} .ic.b{color:var(--red)} .ic.e{color:#bdbdbd}
+  .line .txt{flex:1}
+  .tag{font-size:12px;padding:2px 8px;border-radius:10px;white-space:nowrap;font-weight:500}
+  .tag.t{background:#e8f5e9;color:var(--green)} .tag.f{background:#ffebee;color:var(--red)}
+  .note{font-size:12px;color:var(--red);display:block;margin-top:2px}
+  .note.gray{color:#9e9e9e}
+  .ans-ok,.ans-bad,.ans{border-radius:4px;padding:8px 10px;margin:4px 0;font-size:14px;display:grid;grid-template-columns:18px 1fr auto;gap:8px;align-items:baseline}
+  .ans-ok{background:#e8f5e9} .ans-bad{background:#ffebee} .ans{color:#616161}
+  .lbl{font-size:11px;font-weight:500;text-transform:uppercase;letter-spacing:.3px;white-space:nowrap}
+  sup{font-size:.72em;line-height:0}
+  .lbl.g{color:var(--green)} .lbl.b{color:var(--red)}
+  .grp-h{font-size:12px;font-weight:500;color:var(--gray);text-transform:uppercase;letter-spacing:.3px;margin:12px 0 2px}
+  .grp-h:first-child{margin-top:2px}
   .empty-msg{padding:30px;text-align:center;color:var(--gray)}
-  .back{color:var(--orange);text-decoration:none;font-size:13px;font-weight:500;margin-left:auto;white-space:nowrap}
+
   @media (max-width:700px){
     .topbar{padding:12px 14px}.topbar h1{font-size:16px}
     .wrap{margin:14px auto;padding:0 10px}
@@ -123,13 +164,13 @@
     .qbody{padding:18px 14px 6px}.qtext{font-size:16px}
     .opt{padding:13px 10px}
     .box{width:24px;height:24px}.mk-ok{width:24px;height:24px}.mk-no{width:26px;height:26px}
+    .groups{grid-template-columns:1fr 1fr;gap:8px}.group{min-height:90px;padding:8px}
+    .chip-i{font-size:13px;padding:7px 9px}
     .mfoot{flex-wrap:wrap;padding:12px 14px 18px}.mfoot .left{flex-basis:100%;margin-bottom:4px}
-    .res-sum{padding:16px 12px 6px;gap:10px}.stat{min-width:130px;padding:10px 12px}.stat .v{font-size:21px}
-    .filters,.legend{padding-left:12px;padding-right:12px}
-    .rq{margin:12px 10px}.rq-h{padding:10px 12px}
-    .ro{flex-wrap:wrap;padding:10px 12px;gap:6px 10px}.ro .txt{flex-basis:100%}
-    .ro .col{width:auto;text-align:left;display:flex;align-items:center;gap:6px}.ro .col b{display:inline;margin:0}
-    .ro .verdict{width:auto;margin-left:auto}
+    .rhead{padding:18px 14px 12px;gap:16px}.ring{width:96px;height:96px}.ring>div{width:76px;height:76px}.ring b{font-size:21px}
+    .typesum,.bar{padding-left:14px;padding-right:14px}
+    .rq-h{padding:12px 14px;gap:10px}.rq-b{padding:0 14px 14px 14px}
+    .ans-ok,.ans-bad,.ans{grid-template-columns:18px 1fr}.lbl{grid-column:2}
   }
 </style>
 </head>
@@ -156,8 +197,16 @@
           <option value="0">Összes</option>
         </select>
       </label>
-      <label><input type="checkbox" id="set-timer" checked> Időkorlát (30 mp / kérdés)</label>
-      <label><input type="checkbox" id="set-shuffle" checked> Kérdések és válaszok keverése</label>
+      <label>Kérdéstípus:
+        <select id="set-type">
+          <option value="all" selected>Vegyes</option>
+          <option value="igazhamis">Igaz–hamis jelölés</option>
+          <option value="egy">Egy helyes válasz</option>
+          <option value="csoport">Csoportosítás</option>
+        </select>
+      </label>
+      <label><input type="checkbox" id="set-timer" checked> Időkorlát</label>
+      <label><input type="checkbox" id="set-shuffle" checked> Keverés</label>
     </div>
   </div>
 
@@ -167,7 +216,6 @@
   </div>
 </div>
 
-<!-- teszt / eredmény ablak -->
 <div class="backdrop" id="backdrop">
   <div class="modal" id="modal">
     <div class="mhead">
@@ -181,21 +229,25 @@
 </div>
 
 <script>
-const DATA = {"eloadasok": [{"id": "1", "cim": "1. SI mértékegységek, gépek csoportosítása", "kerdesek": [{"kerdes": "Az alábbiak közül melyek az SI alapegységei?", "valaszok": [["amper (A)", true], ["kandela (cd)", true], ["newton (N)", false], ["joule (J)", false]]}, {"kerdes": "Az SI kiegészítő egységei:", "valaszok": [["radián (síkszög)", true], ["szteradián (térszög)", true], ["fok (°)", false], ["hertz (Hz)", false]]}, {"kerdes": "Az SI prefixumok szorzószámai:", "valaszok": [["mega (M) = 10^6", true], ["mikro (μ) = 10^-6", true], ["piko (p) = 10^-9", false], ["tera (T) = 10^12", true]]}, {"kerdes": "A prefixumok használatára vonatkozó szabályok:", "valaszok": [["Az SI a hárommal osztható hatványok használatát ajánlja.", true], ["Összetett prefixum (pl. kkm) használata megengedett.", false], ["A prefixum jelét a mértékegységgel egybe kell írni.", true], ["Az idő mértékegységeinél SI prefixum csak a törtrészeknél használható (pl. ms).", true]]}, {"kerdes": "Mértékegységek írásmódja:", "valaszok": [["Az egységek jelét általában kisbetűvel írjuk.", true], ["Személynévből származó egység nevét nagy kezdőbetűvel írjuk (pl. Newton, Watt).", false], ["Az utolsó számjegy és az egység jele között szóközt kell hagyni (pl. 5 m).", true], ["A fok jele elé szóközt kell tenni (pl. 360 °).", false]]}, {"kerdes": "A dimenzió fogalmával kapcsolatban igaz:", "valaszok": [["A dimenzió a mértékegység számértéktől független tartalma.", true], ["A munka és a forgatónyomaték dimenziója azonos, mégsem vonhatók össze.", true], ["A dimenzióegyezés elégséges feltétele annak, hogy két mennyiség ugyanaz legyen.", false], ["Egy fizikai egyenlet mindkét oldalán azonos dimenziónak kell lennie.", true]]}, {"kerdes": "A 2019-es újradefiniálás után az SI alapegységek definíciójának alapja:", "valaszok": [["méter – a fény vákuumbeli sebessége", true], ["kilogramm – a Planck-állandó", true], ["másodperc – a cézium-133 atom hiperfinom átmenete", true], ["kelvin – az Avogadro-szám", false]]}, {"kerdes": "SI-n kívüli, de korlátozás nélkül használható egységek:", "valaszok": [["liter (l, L)", true], ["tonna (t)", true], ["fok (°)", true], ["hüvelyk (inch)", false]]}, {"kerdes": "A gépek csoportosítása a munka átalakulása szerint:", "valaszok": [["Az erőgépek külső energiaforrásból mechanikai munkát hoznak létre.", true], ["A közlőművek az erőgép által szolgáltatott munkát továbbítják, átalakítják.", true], ["A munkagépek a bevezetett munkát a tényleges feladat elvégzésére fordítják.", true], ["A turbina munkagép.", false]]}, {"kerdes": "Melyek közlőművek?", "valaszok": [["szíjhajtás", true], ["fogaskerékhajtás", true], ["tengely", true], ["villanymotor", false]]}, {"kerdes": "A humanoid robotokkal kapcsolatban igaz:", "valaszok": [["Funkció szerint elsősorban munkagépnek tekinthetők.", true], ["Egy új, „negyedik gépcsoportot” alkotnak.", false], ["A „humanoid” jelző morfológiai kialakítást jelent, nem funkcionális géposztályt.", true], ["Hátrányuk, hogy a két lábon járás energetikailag és szabályozástechnikailag nehéz.", true]]}, {"kerdes": "A gép fogalmával kapcsolatban igaz:", "valaszok": [["Klasszikus (kinematikai) értelemben egymáshoz kényszerkapcsolattal csatlakozó, ellenálló testek rendszere.", true], ["Modern értelmezés szerint a mechanikai struktúra, az energiaellátás és a vezérlés szinergiájából jön létre.", true], ["Gépnek csak az elektronikus vezérléssel rendelkező eszközök tekinthetők.", false]]}, {"kerdes": "Melyek egyszerű gépek?", "valaszok": [["ék", true], ["emelő", true], ["csiga", true], ["transzformátor", false]]}, {"kerdes": "Kötőelemek (Gépelemek I.):", "valaszok": [["A csavarok oldható kötések létrehozására szolgálnak.", true], ["A szegek és szegecsek állandó kötések készítésére szolgálnak.", true], ["A csapszegek csuklós kapcsolatok kialakítására szolgálnak.", true], ["Az ékek és reteszek állandó, nem oldható kötést hoznak létre.", false]]}, {"kerdes": "Hajtóművek jellemzői (Gépelemek IV.):", "valaszok": [["Csigahajtás – nagy áttétel", true], ["Szíjhajtás – rugalmas, túlterhelés elleni védelem", true], ["Lánchajtás – pozitív erőátvitel", true], ["Kötélhajtás – kifejezetten kis távolságokra", false]]}, {"kerdes": "Kiegyenlítő elemek (Gépelemek V.):", "valaszok": [["Lendkerék – a forgómozgás egyenletességének biztosítása", true], ["Regulátor – automatikus szabályozás", true], ["Csillapító elemek – rezgések csökkentése", true], ["Kiegyensúlyozó tömegek – a fordulatszám növelése", false]]}, {"kerdes": "Párhuzamos mértékegység-használat:", "valaszok": [["A hektár (ha) nem SI egység.", true], ["A Hgmm-t az orvoslásban (vérnyomás) ma is használják.", true], ["1 bar = 100 000 Pa", true], ["A psi SI egység.", false]]}, {"kerdes": "Mértékegységek gyakorlati alkalmazása:", "valaszok": [["Célszerű olyan prefixumot választani, hogy a mérőszám 0,1 és 1000 közé essen.", true], ["12235 N = 12,235 kN", true], ["A hekto, deka, deci és centi prefixumok csak meghatározott esetekben ajánlottak.", true], ["Nagy értéktartományoknál kerülni kell az azonos prefixum használatát.", false]]}, {"kerdes": "A liter jelölésével kapcsolatban igaz:", "valaszok": [["Megengedett a nagy „L” használata is, mert az „l” és az „1” könnyen összetéveszthető.", true], ["Ez az egyetlen nagybetűs mértékegységjel, amely nem személynévből származik.", true], ["A liter SI alapegység.", false]]}]}, {"id": "2", "cim": "2. Gépek, mechanikai munka", "kerdesek": [{"kerdes": "Newton I. törvénye:", "valaszok": [["Inerciarendszerben minden test megtartja nyugalmi állapotát vagy egyenes vonalú egyenletes mozgását, amíg kölcsönhatás nem kényszeríti változtatásra.", true], ["Ha a testre ható erők eredője nulla, akkor a gyorsulása is nulla.", true], ["Kimondja, hogy a gyorsulás egyenesen arányos a ható erővel.", false]]}, {"kerdes": "Newton II. törvénye:", "valaszok": [["a = F / m", true], ["F = dp/dt, ahol p = m·v a test impulzusa", true], ["A gyorsulás egyenesen arányos a test tömegével.", false]]}, {"kerdes": "Newton III. törvénye:", "valaszok": [["Az erők mindig párosával lépnek fel.", true], ["A két erő egyező nagyságú, azonos hatásvonalú, de ellentétes irányú.", true], ["A két erő ugyanarra a testre hat, ezért kioltják egymást.", false]]}, {"kerdes": "A mechanikai munkával kapcsolatban igaz:", "valaszok": [["Ha az erő párhuzamos az elmozdulással: W = F·s.", true], ["Mértékegysége: Nm = J.", true], ["Forgó rendszeren végzett munka: W = M·φ.", true], ["A munka állapotfüggő mennyiség, csak a végpontoktól függ.", false]]}, {"kerdes": "A munka vektoriális értelmezése (W = F·s·cos α):", "valaszok": [["α = 90° esetén nincs munkavégzés.", true], ["90° < α ≤ 180° esetén a munka negatív (fékező munka).", true], ["Csúszási súrlódásnál α = 180°.", true], ["A centripetális erő pozitív munkát végez.", false]]}, {"kerdes": "Ha az erő nem állandó a pálya mentén:", "valaszok": [["Az utat kis szakaszokra bontjuk, és a részmunkákat összegezzük.", true], ["Folytonos esetben a munka W = ∫F ds.", true], ["A munka ilyenkor nem határozható meg.", false]]}, {"kerdes": "Joule kísérletei és törvényei:", "valaszok": [["Lapátkerekes kísérletével kimutatta, hogy a mechanikai munka hővé alakítható.", true], ["A Joule–Lenz törvény szerint az áram által keltett hő az áramerősség négyzetével és az ellenállással arányos.", true], ["A Joule–Lenz törvény szerint a keletkező hő független az áramerősségtől.", false]]}, {"kerdes": "Joule munkásságának következményei:", "valaszok": [["Megalapozta az energiamegmaradás törvényét és a termodinamika I. főtételét.", true], ["A Joule–Kelvin effektus szerint gázok hirtelen tágulásakor hűtőhatás léphet fel.", true], ["Felismerte, hogy a gáz falra gyakorolt nyomása a részecskék ütközéséből származik.", true], ["Bebizonyította, hogy a testek korlátlan mértékben mágnesezhetők.", false]]}, {"kerdes": "A joule mértékegység:", "valaszok": [["1 J = 1 N · 1 m", true], ["1 J az 1 N erő 1 m-es (erőirányú) elmozdulása során végzett munka.", true], ["Egy kb. 100 g-os test 10 cm-rel való felemelése kb. 10 J munka.", false]]}, {"kerdes": "Energiatárolási módok hatásfoka:", "valaszok": [["Li-ion akkumulátor: 85–95%", true], ["Hidrogén (elektrolízis + tárolás + visszaalakítás): 30–50%", true], ["Szivattyús víztározó: 70–85%, jelenleg a legelterjedtebb", true], ["Lendkerék: hosszú távú, szezonális tárolásra ideális", false]]}, {"kerdes": "Energiatárolás – további jellemzők:", "valaszok": [["Sűrített levegős tárolás (CAES): 40–60%", true], ["A gravitációs tárolás (betontömbök emelése) kísérleti fázisban van.", true], ["A hidrogénes tárolás nagy előnye a magas hatásfok.", false], ["Az olvadt sós termikus tárolás kiváló napenergia-integrációra.", true]]}, {"kerdes": "Az energiagazdálkodás alapproblémája:", "valaszok": [["Az energia mindig a kívánt időpontban álljon rendelkezésre.", true], ["Ez a gépészmérnöki tervezés egyik legnagyobb aktuális kihívása.", true], ["Az energia tárolása veszteségmentesen megoldható.", false]]}, {"kerdes": "Mechanikai teljesítmény:", "valaszok": [["Haladó mozgásnál P = F·v", true], ["Forgó mozgásnál P = M·ω", true], ["Gyakorlati képlet: P[kW] ≈ M[Nm]·n[1/min] / 9550", true], ["1 kW ≈ 1,36 LE", true]]}, {"kerdes": "Mértékegységek és átszámítások:", "valaszok": [["1 W = 1 J/s", true], ["1 metrikus lóerő (LE) = 735,5 W", true], ["1 LE = 1000 W", false], ["Adott teljesítménynél nagy vonóerőhöz kisebb sebesség tartozik.", true]]}, {"kerdes": "Kinematikai alapfogalmak:", "valaszok": [["A sebesség az elmozdulás idő szerinti első deriváltja: v = ds/dt.", true], ["A megtett út a sebességfüggvény idő szerinti integrálja.", true], ["A gyorsulás mértékegysége m/s².", true], ["Az átlagsebesség a pillanatnyi sebességek számtani közepe.", false]]}, {"kerdes": "Egyenletes, illetve egyenletesen gyorsuló mozgás:", "valaszok": [["Egyenletes haladó mozgás dinamikai feltétele: ΣF = 0.", true], ["Állandó gyorsulásnál a sebesség az idővel egyenesen arányosan változik.", true], ["Egyenletes mozgásnál a testre ható erők eredője nem nulla.", false]]}, {"kerdes": "A munka kétféle jellege:", "valaszok": [["Munkaszolgáltatás: az F hajtóerő munkája.", true], ["Munkafogyasztás: a G ellenállás munkája.", true], ["Ha F = G, akkor W_F = W_G.", true], ["A mozgató erő nagysága független az ellenállástól.", false]]}, {"kerdes": "Az energia fogalma:", "valaszok": [["Munkavégző képesség, tárolt munka, amely felhasználható.", true], ["Formái pl. helyzeti, mozgási, hő- és villamos energia.", true], ["Az energia folyamatfüggő mennyiség, mint a munka.", false]]}]}, {"id": "3", "cim": "3. Súrlódás és teljesítmény", "kerdesek": [{"kerdes": "A Coulomb-féle súrlódás feltételei:", "valaszok": [["A szilárd testeknek fizikai kapcsolatban kell lenniük (érintkezés).", true], ["Az érintkező felületek között pályanyomó (összeszorító) erőnek kell hatnia.", true], ["A felületek között relatív mozgásnak kell történnie.", true], ["A felületek között folyadékrétegnek kell lennie.", false]]}, {"kerdes": "A Coulomb-féle súrlódási modell:", "valaszok": [["A súrlódó erő állandó nagyságú, a mozgással ellentétes irányba hat.", true], ["F_s = μ · N", true], ["Nagymértékű egyszerűsítései miatt mérnöki számításokban nem alkalmazzák.", false], ["Az összes továbbfejlesztett súrlódási modellnek alkotóeleme.", true]]}, {"kerdes": "A súrlódási tényezővel (μ) kapcsolatban igaz:", "valaszok": [["Tapasztalati érték, kísérleti úton határozzák meg.", true], ["Egzakt képlettel kiszámítható.", false], ["A mérnöki gyakorlatban állandónak tekintjük, és táblázatból keressük ki.", true]]}, {"kerdes": "A súrlódási viszonyokat befolyásolja:", "valaszok": [["az anyagpárosítás", true], ["a felületi minőség (érdesség)", true], ["a felületek között lévő kenőanyag, szennyeződés", true], ["hőmérséklet, páratartalom, terhelési sebesség", true]]}, {"kerdes": "Súrlódási tényezők táblázata alapján:", "valaszok": [["Ugyanarra az anyagpárra a tapadási tényező nagyobb, mint a csúszási.", true], ["Autógumi száraz aszfalton: kb. 0,7–0,8", true], ["Vas jégen (csúszó): kb. 0,014", true], ["Autógumi nedves aszfalton nagyobb súrlódási tényezőjű, mint szárazon.", false]]}, {"kerdes": "Ferde húzás emelkedőn (α lejtőszög, β húzási szög), egyenletes mozgás:", "valaszok": [["A pályanyomó erő: N = G_n − F_n", true], ["F = G · (sin α + μ cos α) / (cos β + μ sin β)", true], ["A minimális vonóerő ott van, ahol a nevező maximális.", true], ["Egyenletes mozgásnál az eredő erő nem nulla.", false]]}, {"kerdes": "Optimális húzási szög (β_opt):", "valaszok": [["β_opt = arctan μ", true], ["μ = 0,1 esetén β_opt ≈ 5,71°", true], ["μ = 0,2 esetén β_opt ≈ 11,3°", true], ["β_opt erősen függ a lejtő α dőlésszögétől.", false]]}, {"kerdes": "Húzás és tolás összehasonlítása vízszintes síkon:", "valaszok": [["Húzáskor (β > 0) az emelő erőkomponens csökkenti a normálerőt: N = G − F·sin β.", true], ["Toláskor (β < 0) a lefelé mutató komponens növeli a normálerőt és a súrlódást.", true], ["Ugyanakkora |β| szögnél toláshoz nagyobb erő kell.", true], ["Húzáskor a súrlódó erő kisebb, mint toláskor (azonos |β| mellett).", true]]}, {"kerdes": "Munkavégzés és hatásfok lejtőn (egyenletes emelés):", "valaszok": [["F_t = G·sin α + F_s", true], ["Hasznos munka: W_h = G·Δh", true], ["Veszteségi munka: W_v = F_s·L", true], ["A lejtő hatásfoka 1-nél nagyobb is lehet.", false]]}, {"kerdes": "A lejtő és a mechanika aranyszabálya:", "valaszok": [["A lejtővel csökkentjük a szükséges mozgatóerőt (F_t < G).", true], ["A mozgatási út meghosszabbodik (L > Δh).", true], ["A lejtővel munkát spórolunk meg.", false], ["Az összes befektetett munka mindig meghaladja a közvetlen emelés munkáját (súrlódás esetén).", true]]}, {"kerdes": "Gépek egyenletes üzeme:", "valaszok": [["A jellemző mozgásforma időben állandó (stacionárius).", true], ["Vízszintes pályán egyenletes mozgásnál F_t − F_s = 0.", true], ["Egyenletes üzemben a gép folyamatosan gyorsul.", false]]}]}, {"id": "4", "cim": "4. Dörzshajtás, szíjhajtás, hatásfok", "kerdesek": [{"kerdes": "Négy kötélágon függő teherrel rendelkező csigasor esetén:", "valaszok": [["G = 4F", true], ["Δs = 4Δh", true], ["Az áttétel i = v_F / v_G = 4", true], ["A csigasor munkát takarít meg.", false]]}, {"kerdes": "Dörzshajtás csúszásmentes esetben:", "valaszok": [["A főpontban a két kerék kerületi sebessége megegyezik.", true], ["i = ω1/ω2 = r2/r1 = M2/M1", true], ["A hatásfok η = 1.", true], ["i = d1/d2", false]]}, {"kerdes": "Csúszás (szlip) dörzs- és szíjhajtásnál:", "valaszok": [["s = (v1 − v2) / v1", true], ["P2 = P1·(1 − s)", true], ["η = 1 − s", true], ["d2 = i·d1·(1 + s)", false]]}, {"kerdes": "A szíjhajtás ágai és erői:", "valaszok": [["A feszes ág (F1) nagyobb húzóerőt közvetít.", true], ["Gyakorlati tapasztalat szerint F1/F2 ≈ 2.", true], ["Az átvitt kerületi erő: F_k = F1 − F2.", true], ["A tárcsákat összeszorító normálerő: F_sz = F1 − F2.", false]]}, {"kerdes": "A szíjhajtás jellemzői:", "valaszok": [["Egyszerű, rugalmas, zajmentes.", true], ["Bizonyos határok között túlterhelés ellen véd (megcsúszik).", true], ["Hatásfoka kb. 90–96%.", true], ["Merev kapcsolat, csúszás nélkül.", false]]}, {"kerdes": "Csúszás a szíjhajtásban:", "valaszok": [["v1 > v_szíj > v2", true], ["A csúszás miatt ω2 kisebb lesz, de M2 nem változik.", true], ["Ideális esetben a szíj tapad és nincs csúszás (v1 = v2).", true], ["A csúszás növeli a hatásfokot.", false]]}, {"kerdes": "A szlip csökkentésének módjai:", "valaszok": [["tengelytáv növelése", true], ["szíjfeszítő kerék használata", true], ["átfogási szög növelése", true], ["a súrlódási tényező csökkentése", false]]}, {"kerdes": "Szíjhajtás méretezése:", "valaszok": [["Helyes méretezéssel a megcsúszás teljes terhelésnél sem haladja meg az 5%-ot (s = 0,03–0,05).", true], ["Nagyobb teljesítményhez a szíjak darabszáma is növelhető (2–8 db).", true], ["Szíjhajtásnál a szlip általában 20–30%.", false]]}, {"kerdes": "Lapos szíj és ékszíj:", "valaszok": [["Az ékszíjnál a súrlódás mellett az ékhatás is növeli az erőátvitelt.", true], ["Az ékszíj kisebb feszítőerő mellett is nagyobb teljesítményt képes átvinni.", true], ["A lapos szíj trapéz keresztmetszetű.", false], ["Ékszíjnál a hajtási arány akár 1:6 is lehet.", true]]}, {"kerdes": "Szíjfeszítés hatásai:", "valaszok": [["Túl kis feszítés esetén a szíj megcsúszik, csökken a hatásfok.", true], ["Túl nagy feszítés esetén nő a csapágyterhelés.", true], ["Túl nagy feszítés esetén a szíj idő előtt elhasználódik.", true], ["A szíjfeszítő kerék csökkenti a szíj átfogási szögét.", false]]}, {"kerdes": "Fogaskerékhajtás alapjai:", "valaszok": [["A hajtó és hajtott kerék között merev kapcsolat van, csúszás csak a fogak felületén van.", true], ["Az áttétel i = ω1/ω2 = z2/z1.", true], ["A gördülőkörök érintkezési pontjában a kerületi sebesség azonos.", true], ["A fogaskerékhajtásban jelentős szlip lép fel.", false]]}, {"kerdes": "Fogaskerékhajtások típusai a tengelyek helyzete szerint:", "valaszok": [["párhuzamos tengelyek – hengeres fogaskerékhajtás", true], ["metsző tengelyek – kúpkerekes hajtás", true], ["kitérő tengelyek – csigahajtás", true], ["párhuzamos tengelyek – kúpkerekes hajtás", false]]}, {"kerdes": "Fogprofilok és csigahajtás:", "valaszok": [["Az evolvens fogprofil jellemző, könnyen gyártható.", true], ["Ciklois fogprofilt órákban, finommechanikában használnak.", true], ["Csigahajtással igen nagy áttétel valósítható meg egy lépésben.", true], ["z1 = 1, z2 = 120 csigahajtásnál n1 = 1440 1/min esetén n2 = 120 1/min.", false]]}, {"kerdes": "Sífelvonó hajtómű példa:", "valaszok": [["A szükséges motorteljesítmény P_m = P_vk / η_k.", true], ["36 kW kötélteljesítmény és η_k = 73% esetén P_m ≈ 49,3 kW.", true], ["A dob kerületi sebessége megegyezik a vonókötél sebességével.", true], ["A legnagyobb veszteség a villamos motorban keletkezett.", false]]}, {"kerdes": "Az energiaáram (Sankey) diagram:", "valaszok": [["Áttekinthető módon mutatja az energia útját.", true], ["Vizuálisan kiemeli a legnagyobb veszteségeket.", true], ["Segíti a hatásfok-javítási lehetőségek azonosítását.", true], ["Csak villamos gépekre alkalmazható.", false]]}, {"kerdes": "Terhelési fok (x = P_h / P_n):", "valaszok": [["x = 0: üresjárás", true], ["0 < x < 1: alulterhelt", true], ["x > 1: túlterhelt", true], ["A névleges teljesítmény a gép adattábláján feltüntetett, a méretezés alapjául szolgáló érték.", true]]}, {"kerdes": "Teljesítményveszteségek típusai:", "valaszok": [["Az állandó veszteség (P_v0) nem függ a terheléstől.", true], ["Mechanikai elvű gépeknél a változó veszteség a terheléssel arányos.", true], ["Villamos elvű gépeknél a változó veszteség a terhelés négyzetével arányos.", true], ["Áramlástechnikai gépeknél a változó veszteség a terheléssel egyenesen arányos.", false]]}, {"kerdes": "Hatásfok és terhelés kapcsolata:", "valaszok": [["Közlőművek és mechanikai elvű gépek hatásfoka a terhelés növelésével szigorúan monoton nő.", true], ["Villamos elvű gépek hatásfok–terhelés függvényének maximuma van.", true], ["Üresjáratban P_h = 0, tehát η = 0.", true], ["Az állandó veszteségek nagy terhelésnél válnak dominánssá.", false]]}, {"kerdes": "Változó terhelésű üzem:", "valaszok": [["Az átlagos hatásfok az üresjárat miatt mindig kisebb a gazdaságos hatásfoknál.", true], ["Átlagos hatásfok: η = W_h / W_ö.", true], ["A munka a P–t diagram alatti területtel arányos.", true], ["Közepes hasznos teljesítmény: P_köz = ΣW_hi · Σt_i", false]]}, {"kerdes": "Gazdaságos üzemeltetés:", "valaszok": [["A jobb hatásfokú gép nem minden esetben gazdaságosabb.", true], ["A gazdaságosság az eredmények és a ráfordítások viszonya.", true], ["A gazdaságossági kérdésre a változatvizsgálat ad választ.", true], ["A hatásfok és a gazdaságosság mindig összhangban van.", false]]}, {"kerdes": "Gépek változó sebességű üzeme:", "valaszok": [["Állandó gyorsítandó tömeg és állandó gyorsító erő állandó gyorsulást hoz létre.", true], ["Változó sebességű üzemnél az indítási és megállási szakaszt is vizsgáljuk.", true], ["Egyenetlenül változó mozgásnál a = dv/dt állandó.", false]]}]}, {"id": "5", "cim": "5. Energiaátvitel folyadékokban", "kerdesek": [{"kerdes": "Folyadékok és szilárd anyagok összehasonlítása:", "valaszok": [["Szilárd testnél a γ deformáció (egy határig) arányos a τ csúsztatófeszültséggel.", true], ["Folyadéknál a deformáció sebessége (dγ/dt) arányos a τ csúsztatófeszültséggel.", true], ["Nyugvó folyadékban tartósan fenntartható nyírófeszültség.", false], ["A folyadékok nyugvásbeli súrlódása zérus.", true]]}, {"kerdes": "A tapadás törvénye és a sebességmegoszlás két lap között:", "valaszok": [["A fallal érintkező folyadék sebessége a falnál megegyezik a fal sebességével.", true], ["Az álló laphoz legközelebbi folyadék sebessége vx = 0.", true], ["A két lap között a sebességmegoszlás lineáris (dvx/dy állandó).", true], ["A két lap között a sebességmegoszlás parabolikus.", false]]}, {"kerdes": "Newton viszkozitási törvénye és a viszkozitás:", "valaszok": [["τ = μ · dvx/dy", true], ["μ a dinamikai viszkozitás.", true], ["A kinematikai viszkozitás ν = μ/ρ, mértékegysége m²/s.", true], ["A kinematikai viszkozitás ν = μ·ρ.", false]]}, {"kerdes": "Az ideális folyadék:", "valaszok": [["homogén", true], ["összenyomhatatlan", true], ["áramlása súrlódásmentes", true], ["a valóságban is létező közeg", false]]}, {"kerdes": "A valóságos folyadékokkal kapcsolatban igaz:", "valaszok": [["10 m magas vízoszlop alján a víz kb. 0,0044%-kal sűrűbb, mint a felszínen.", true], ["A legkevésbé elhanyagolható tulajdonságuk a súrlódás.", true], ["Molekuláris szerkezetük miatt nem homogének.", true], ["Teljesen összenyomhatatlanok.", false]]}, {"kerdes": "Folyadékok műszaki jellemzői:", "valaszok": [["Térfogatáram: Q = V/t [m³/s]", true], ["Tömegáram: ṁ = ρ·Q [kg/s]", true], ["A víz sűrűsége kb. 1000 kg/m³, a higanyé kb. 13 595 kg/m³.", true], ["A tömegáram mértékegysége m³/s.", false]]}, {"kerdes": "A folytonosság (kontinuitás) törvénye:", "valaszok": [["Elágazás nélküli csőben a be- és kilépő tömegáram egyenlő.", true], ["Cseppfolyós közegnél A1·v1 = A2·v2.", true], ["A keresztmetszet és a sebesség egymással fordítottan arányos.", true], ["Ha a csőátmérő felére csökken, a sebesség a kétszeresére nő.", false]]}, {"kerdes": "Stacionárius és instacionárius áramlás:", "valaszok": [["Stacionárius áramlásnál a sebesség csak a hely függvénye.", true], ["Instacionárius áramlásnál a sebesség az idő függvénye is.", true], ["Egy szabálytalanul nyitott-zárt szelep instacionárius áramlást okoz.", true], ["Stacionárius áramlásnál a sebesség csak az idő függvénye.", false]]}, {"kerdes": "Folyadék–gőz fázisátalakulás (p–v diagram):", "valaszok": [["A kétfázisú tartományban párolgáskor a térfogat jelentősen változik, a nyomás állandó.", true], ["A kritikus hőmérséklet felett az adott gáz nem cseppfolyósítható.", true], ["Vízre T_krit ≈ 647 K.", true], ["A cseppfolyós fázisban a térfogat a nyomás hatására erősen változik.", false]]}, {"kerdes": "Hidrosztatikai nyomás:", "valaszok": [["p = ρ·g·H", true], ["A nyomás a mélységgel lineárisan nő.", true], ["1 bar = 100 000 Pa = 100 kPa = 0,1 MPa", true], ["1 bar = 1 MPa", false]]}, {"kerdes": "A higanyos barométer:", "valaszok": [["A higanyoszlop magassága arányos a légnyomással.", true], ["A Torricelli-féle űrt valójában higanygőz tölti ki.", true], ["A Torricelli-féle űr abszolút vákuum.", false]]}, {"kerdes": "A nyomásskála nullpontja:", "valaszok": [["Abszolút skála: a nullpontot az abszolút vákuum definiálja.", true], ["Relatív skála: a nullpont az atmoszférikus nyomáshoz igazított.", true], ["750 mmHg kb. 1 bar.", true], ["A relatív skálán negatív nyomás nem értelmezhető.", false]]}, {"kerdes": "Felhajtóerő, Arkhimédész törvénye:", "valaszok": [["A felhajtóerő nagysága megegyezik a kiszorított folyadék súlyával.", true], ["A felhajtóerő a test által kiszorított folyadék sűrűségétől függ.", true], ["920 kg/m³ sűrűségű jégtábla kb. 92%-a merül a vízbe.", true], ["A felhajtóerő mindig egyenlő a test teljes súlyával.", false]]}, {"kerdes": "Nyomásmérés U-csöves manométerrel:", "valaszok": [["A „h” kitérés függ a manométer helyzetétől, a mért „p” nyomás nem.", true], ["Gáz mérésekor a gázoszlop hatása elhanyagolható, mert ρ_levegő << ρ_Hg.", true], ["100 mm higanyoszlopnyi depresszió 1 bar mellett kb. 13,3%-os vákuumot jelent.", true], ["A manométer a kitérést a hőmérséklet alapján méri.", false]]}, {"kerdes": "Jellemző gumiabroncs-nyomások:", "valaszok": [["autó: 1,8–2 bar", true], ["busz: 4–5 bar", true], ["versenybicikli: 6–8 bar", true], ["autó: 18–20 bar", false]]}]}, {"id": "6", "cim": "6. Kontinuitás és energiamegmaradás", "kerdesek": [{"kerdes": "Túlhevített gőz és gáz:", "valaszok": [["A jobb oldali határológörbe közelében lévő állapotoknál túlhevített gőzről beszélünk.", true], ["T >> T_krit esetén gázról beszélünk.", true], ["A levegő a legtöbb műszaki alkalmazásban gáznak tekinthető.", true], ["A levegő gázállandója R = 8314,3 J/(kg·K).", false]]}, {"kerdes": "Gázállandó:", "valaszok": [["R = R_u / M", true], ["Levegőre M = 29 kg/kmol.", true], ["Levegőre R ≈ 287 J/(kg·K).", true], ["Az univerzális gázállandó R_u ≈ 287 J/(kg·K).", false]]}, {"kerdes": "A kavitáció jelensége:", "valaszok": [["Az áramló folyadékban a nyomás a telített gőznyomásig csökken, gőzbuborékok keletkeznek.", true], ["A buborékok nagyobb nyomású helyre kerülve összeroppannak.", true], ["A szilárd felületek roncsolását kavitációs eróziónak nevezzük.", true], ["Kavitáció csak magas hőmérsékleten jöhet létre.", false]]}, {"kerdes": "Hol fordulhat elő kavitáció?", "valaszok": [["hajócsavarok", true], ["centrifugálszivattyúk", true], ["vízerőművi turbinák", true], ["villamos transzformátorok", false]]}, {"kerdes": "Gázok viszkozitása:", "valaszok": [["Forrása a rétegek közötti molekuláris impulzuscsere.", true], ["A hőmérséklet növekedésével nő.", true], ["Adott hőmérsékleten a nyomás növelése nem változtatja meg érdemben.", true], ["A hőmérséklet növekedésével csökken.", false]]}, {"kerdes": "Cseppfolyós közegek viszkozitása:", "valaszok": [["Forrása elsősorban a molekulák közötti vonzóerő.", true], ["A hőmérséklet növekedésével csökken.", true], ["A nyomás hatására kialakuló viszkozitásváltozásnak nincs gyakorlati jelentősége.", true], ["A hőmérséklet növekedésével nő.", false]]}, {"kerdes": "Cseppfolyós és légnemű közeg összehasonlítása:", "valaszok": [["Cseppfolyós közegben a molekulák távolsága ≈ d0, légneműben ≈ 10·d0.", true], ["Folyadéknál 1000 bar nyomás kb. 5% térfogatcsökkenést okoz.", true], ["A folyadék szabad felszínt képez, a gáz kitölti a rendelkezésre álló teret.", true], ["Gáznál T = állandó esetén a térfogat a nyomással egyenesen arányos.", false]]}, {"kerdes": "Nyomástér és sebességtér:", "valaszok": [["A nyomás skalármennyiség, értéke egy pontban független a felület irányításától.", true], ["A nyomásgradiens a legnagyobb nyomásnövekedés irányába mutat.", true], ["A sebességtér vektortér, három skalártérrel is leírható.", true], ["A nyomás vektormennyiség.", false]]}, {"kerdes": "A D deriválttenzor felbontása:", "valaszok": [["D egy 3×3-as mátrix.", true], ["Szimmetrikus része (E) a folyadékelem alakváltozását (deformációját) írja le.", true], ["Aszimmetrikus része (Ω) az anyagelem merev forgását jellemzi.", true], ["A szimmetrikus részre E_ij = −E_ji.", false]]}, {"kerdes": "A sebességtér divergenciája:", "valaszok": [["Skalár mennyiség.", true], ["div v > 0: forrás", true], ["div v = 0: inkompresszibilis áramlás", true], ["div v < 0: forrás", false]]}, {"kerdes": "Integráltételek és rotáció:", "valaszok": [["A Gauss–Osztrogradszkij-tétel a zárt felületen kiáramló térfogatáramot a divergencia térfogati integráljával kapcsolja össze.", true], ["A Stokes-tétel a cirkulációt a rotáció felületi integráljával kapcsolja össze.", true], ["rot v = 2Ω", true], ["rot v = Ω/2", false]]}, {"kerdes": "Anyagmegmaradás áramló közegben:", "valaszok": [["Q = A·v", true], ["ṁ = ρ·A·v", true], ["ρ = áll. esetén A1·v1 = A2·v2", true], ["A tömegáram a hely függvényében változik.", false]]}, {"kerdes": "A Bernoulli-egyenlet:", "valaszok": [["p + ρgh + ρv²/2 = állandó (áramvonal mentén)", true], ["Ideális, súrlódásmentes, állandósult áramlásra érvényes.", true], ["Ha a folyadék gyorsul (v nő), a nyomás csökken.", true], ["Valóságos, súrlódásos folyadékra veszteségtag nélkül is pontosan érvényes.", false]]}, {"kerdes": "A Bernoulli-egyenlet alakjai:", "valaszok": [["Térfogategységre felírva minden tag mértékegysége Pa = J/m³.", true], ["Súlyegységre (ρg-vel osztva) minden tag mértékegysége m.", true], ["Víz esetén célszerű a súlyegységre vetített forma.", true], ["Levegő esetén célszerű a súlyegységre vetített forma, mert kis számokat kapunk.", false]]}, {"kerdes": "Bernoulli-példák tanulságai:", "valaszok": [["A vizes csőpéldában a mozgási energia tag elhanyagolható volt.", true], ["A súlyegységre vetített energia egyenértékű a szivattyúk emelőmagasságával (H).", true], ["A légvezetékes példában a helyzeti és mozgási tag azonos nagyságrendű volt.", true], ["Levegőnél a mozgási energia tag mindig elhanyagolható.", false]]}, {"kerdes": "A Venturi-cső:", "valaszok": [["Elemei: konfúzor, torok (nyak), diffúzor.", true], ["Nyomáskülönbség mérésével a térfogatáram meghatározható.", true], ["A torokban a legkisebb a nyomás.", true], ["A torokban a legkisebb a sebesség.", false]]}, {"kerdes": "Hidrodinamikai gépek csoportosítása:", "valaszok": [["Az energiafelvevő gépek közé tartoznak a szivattyúk (villamos → mechanikai → folyadék).", true], ["Az energiaátadó gépek közé tartoznak a turbinák (folyadék → mechanikai → villamos).", true], ["A dugattyús és fogaskerekes szivattyú térfogat-kiszorításos elvű.", true], ["A vízturbina energiafelvevő gép.", false]]}, {"kerdes": "Hidraulikus elemek fő csoportjai:", "valaszok": [["hidrosztatikus energia-átalakítók", true], ["hidraulikus irányítókészülékek", true], ["kiegészítő szerelvények", true], ["villamos motorok", false]]}, {"kerdes": "Hidraulikus rendszerek veszteségei:", "valaszok": [["volumetrikus veszteség", true], ["hidraulikus veszteség", true], ["mechanikai veszteség", true], ["hiszterézis veszteség", false]]}, {"kerdes": "Útszelepek jelölése:", "valaszok": [["A számlálóban a csatlakozások száma áll.", true], ["A nevezőben a működési helyzetek száma áll.", true], ["A számlálóban a működési helyzetek száma áll.", false]]}, {"kerdes": "Fűtési szivattyú példa (q = 8 dm³/min, ¾\" és ½\" cső):", "valaszok": [["A ½\"-os csőben nagyobb a vízsebesség, mint a ¾\"-osban.", true], ["A két csőben a térfogatáram azonos.", true], ["A két csőben azonos a vízsebesség.", false]]}]}, {"id": "7", "cim": "7. Mágnesesség", "kerdesek": [{"kerdes": "A mágnesesség eredete:", "valaszok": [["Az elektromos töltések mozgására, illetve az elektronok spinjére és pályamozgására vezethető vissza.", true], ["Ampère köráram-elmélete alapvetően nem igaz (vannak szigetelő ferritek).", true], ["Az elektron spinje kvantált belső tulajdonság.", true], ["Ampère köráram-elmélete teljes mértékben helytálló.", false]]}, {"kerdes": "Vasércek mágneses tulajdonságai:", "valaszok": [["A magnetit (Fe3O4) ferromágneses, vastartalma kb. 72,4%.", true], ["A hematit (Fe2O3) antiferromágneses.", true], ["A magnetit antiferromágneses.", false]]}, {"kerdes": "A Föld mágneses tere:", "valaszok": [["A Föld déli mágneses pólusa a földrajzi északi sark közelében van.", true], ["A mágneses tengely kb. 11,3°-kal tér el a forgástengelytől.", true], ["A mágneses pólusok évente kb. 10–15 km-t vándorolnak.", true], ["Magyarországon a földi mágneses tér kb. 470 μT.", false]]}, {"kerdes": "A dinamó-effektus és a térerősség eloszlása:", "valaszok": [["A külső magban áramló vas-nikkel olvadék örvényáramai gerjesztik a mágneses teret.", true], ["Az erővonalak zárt görbék: az északi pólusból lépnek ki, a délibe érkeznek be.", true], ["A legnagyobb értékek a pólusok közelében mérhetők.", true], ["A legkisebb térerősség a pólusok közelében mérhető.", false]]}, {"kerdes": "A Föld mágneses védőpajzsának gyengülése:", "valaszok": [["A mérések szerint 10 évente kb. 5%-ot gyengül.", true], ["A póluscsere átlagosan 200 ezer évente történik.", true], ["A Dél-atlanti anomália területén a műholdak elektronikája nagyobb eséllyel hibásodik meg.", true], ["A mágneses tér erőssége évszázadok óta állandó.", false]]}, {"kerdes": "A sarki fény:", "valaszok": [["A beérkező töltött részecskék gerjesztik a levegő atomjait.", true], ["Az oxigén zöld és vörös, a nitrogén kékes vonalai láthatók.", true], ["Aurora borealis = északi fény", true], ["Aurora australis = északi fény", false]]}, {"kerdes": "A mágneses tér:", "valaszok": [["A mágneses indukció (B) mértékegysége a tesla (T).", true], ["Vákuumban B = μ0·H.", true], ["Anyagban B = μ0·μr·H.", true], ["A térvonalak az anyagban elkezdődhetnek és végződhetnek.", false]]}, {"kerdes": "Mágnesesség fő típusai – relatív permeabilitás:", "valaszok": [["Diamágneses: μr < 1 (kicsivel)", true], ["Paramágneses: μr > 1 (de csak kicsivel)", true], ["Ferromágneses: nagyon nagy, akár több ezres", true], ["Diamágneses: μr >> 1", false]]}, {"kerdes": "Anyagok besorolása:", "valaszok": [["Fe, Co, Ni – ferromágneses", true], ["Al, Ti, Mg – paramágneses", true], ["MnO, NiO, Cr – antiferromágneses", true], ["réz, ezüst, arany – ferromágneses", false]]}, {"kerdes": "Doménstruktúra ferromágneses anyagokban:", "valaszok": [["Minden domén teljesen mágnesezett.", true], ["Rendezetlen domének esetén az anyag makroszkopikusan nem mágneses lehet.", true], ["Mágnesezéskor a doménfalak elmozdulnak, a kedvező orientációjú domének megnőnek.", true], ["A doménfalmozgás lineáris viselkedést eredményez, hiszterézis nélkül.", false]]}, {"kerdes": "Mágneses hiszterézis (B–H görbe):", "valaszok": [["Br a remanencia (maradék mágnesesség).", true], ["Hc a koercitív erő.", true], ["A hurok területe a veszteséggel arányos.", true], ["Lágymágneses anyagoknál nagy hurokterület a kívánatos.", false]]}, {"kerdes": "Veszteségek váltakozó mágneses térben:", "valaszok": [["hiszterézis veszteség", true], ["örvényáram-veszteség", true], ["reluktancia (relaxációs) veszteség", true], ["volumetrikus veszteség", false]]}, {"kerdes": "Az anizotrópia fajtái:", "valaszok": [["alakanizotrópia", true], ["indukált anizotrópia", true], ["kristályanizotrópia", true], ["viszkózus anizotrópia", false]]}, {"kerdes": "A Lorentz-erő:", "valaszok": [["F = q·(v × B)", true], ["Az erő mindig merőleges a sebességre és a mágneses térre.", true], ["A mágneses tér nem végez munkát a töltésen, csak eltéríti.", true], ["A Lorentz-erő növeli a részecske sebességének nagyságát.", false]]}, {"kerdes": "Töltött részecske mozgása mágneses térben (v ⊥ B):", "valaszok": [["F = q·v·B", true], ["A részecske körpályára kényszerül, sugara r = m·v / (q·B).", true], ["Ezt a sugarat gyroradiusnak vagy Larmor-sugárnak nevezik.", true], ["A részecske egyenes vonalú pályán halad tovább.", false]]}, {"kerdes": "Áramjárta vezető:", "valaszok": [["Az áram mágneses teret kelt a vezető körül.", true], ["Jobbkéz-szabály: a hüvelykujj az áram irányát, az ujjak a mágneses tér irányát mutatják.", true], ["Ampère-féle körintegrál: ∮B·dl = μ0·I", true], ["Az áramjárta vezető körül nem alakul ki mágneses tér.", false]]}, {"kerdes": "Párhuzamos áramjárta vezetők:", "valaszok": [["Az egyirányú áramok vonzzák egymást.", true], ["Az ellentétes irányú áramok taszítják egymást.", true], ["Az egyirányú áramok taszítják egymást.", false]]}, {"kerdes": "Mérnöki mágneses anyagok:", "valaszok": [["Nagy permeabilitású anyagok pl. szilíciumacél (FeSi), FeCo, nanokristályos Finemet.", true], ["A Fe65Co35 ötvözet telítési indukciója Bs ≈ 2,36 T.", true], ["A nagy permeabilitású anyagok növelik a tekercsek mágneses terét.", true], ["A permeabilitás az anyag elektromos vezetőképességének mértéke.", false]]}]}], "tantargy": "Általános Géptan"};
+const DATA = {"eloadasok": [{"id": "1", "cim": "1. SI mértékegységek, gépek csoportosítása", "kerdesek": [{"kerdes": "Az alábbiak közül melyek az SI alapegységei?", "valaszok": [["amper (A)", true], ["kandela (cd)", true], ["newton (N)", false], ["joule (J)", false]]}, {"kerdes": "Az SI kiegészítő egységei:", "valaszok": [["radián (síkszög)", true], ["szteradián (térszög)", true], ["fok (°)", false], ["hertz (Hz)", false]]}, {"kerdes": "Az SI prefixumok szorzószámai:", "valaszok": [["mega (M) = 10^6", true], ["mikro (μ) = 10^-6", true], ["piko (p) = 10^-9", false], ["tera (T) = 10^12", true]]}, {"kerdes": "A prefixumok használatára vonatkozó szabályok:", "valaszok": [["Az SI a hárommal osztható hatványok használatát ajánlja.", true], ["Összetett prefixum (pl. kkm) használata megengedett.", false], ["A prefixum jelét a mértékegységgel egybe kell írni.", true], ["Az idő mértékegységeinél SI prefixum csak a törtrészeknél használható (pl. ms).", true]]}, {"kerdes": "Mértékegységek írásmódja:", "valaszok": [["Az egységek jelét általában kisbetűvel írjuk.", true], ["Személynévből származó egység nevét nagy kezdőbetűvel írjuk (pl. Newton, Watt).", false], ["Az utolsó számjegy és az egység jele között szóközt kell hagyni (pl. 5 m).", true], ["A fok jele elé szóközt kell tenni (pl. 360 °).", false]]}, {"kerdes": "A dimenzió fogalmával kapcsolatban igaz:", "valaszok": [["A dimenzió a mértékegység számértéktől független tartalma.", true], ["A munka és a forgatónyomaték dimenziója azonos, mégsem vonhatók össze.", true], ["A dimenzióegyezés elégséges feltétele annak, hogy két mennyiség ugyanaz legyen.", false], ["Egy fizikai egyenlet mindkét oldalán azonos dimenziónak kell lennie.", true]]}, {"kerdes": "A 2019-es újradefiniálás után az SI alapegységek definíciójának alapja:", "valaszok": [["méter – a fény vákuumbeli sebessége", true], ["kilogramm – a Planck-állandó", true], ["másodperc – a cézium-133 atom hiperfinom átmenete", true], ["kelvin – az Avogadro-szám", false]]}, {"kerdes": "SI-n kívüli, de korlátozás nélkül használható egységek:", "valaszok": [["liter (l, L)", true], ["tonna (t)", true], ["fok (°)", true], ["hüvelyk (inch)", false]]}, {"kerdes": "A gépek csoportosítása a munka átalakulása szerint:", "valaszok": [["Az erőgépek külső energiaforrásból mechanikai munkát hoznak létre.", true], ["A közlőművek az erőgép által szolgáltatott munkát továbbítják, átalakítják.", true], ["A munkagépek a bevezetett munkát a tényleges feladat elvégzésére fordítják.", true], ["A turbina munkagép.", false]]}, {"kerdes": "Melyek közlőművek?", "valaszok": [["szíjhajtás", true], ["fogaskerékhajtás", true], ["tengely", true], ["villanymotor", false]]}, {"kerdes": "A humanoid robotokkal kapcsolatban igaz:", "valaszok": [["Funkció szerint elsősorban munkagépnek tekinthetők.", true], ["Egy új, „negyedik gépcsoportot” alkotnak.", false], ["A „humanoid” jelző morfológiai kialakítást jelent, nem funkcionális géposztályt.", true], ["Hátrányuk, hogy a két lábon járás energetikailag és szabályozástechnikailag nehéz.", true]]}, {"kerdes": "A gép fogalmával kapcsolatban igaz:", "valaszok": [["Klasszikus (kinematikai) értelemben egymáshoz kényszerkapcsolattal csatlakozó, ellenálló testek rendszere.", true], ["Modern értelmezés szerint a mechanikai struktúra, az energiaellátás és a vezérlés szinergiájából jön létre.", true], ["Gépnek csak az elektronikus vezérléssel rendelkező eszközök tekinthetők.", false]]}, {"kerdes": "Melyek egyszerű gépek?", "valaszok": [["ék", true], ["emelő", true], ["csiga", true], ["transzformátor", false]]}, {"kerdes": "Kötőelemek (Gépelemek I.):", "valaszok": [["A csavarok oldható kötések létrehozására szolgálnak.", true], ["A szegek és szegecsek állandó kötések készítésére szolgálnak.", true], ["A csapszegek csuklós kapcsolatok kialakítására szolgálnak.", true], ["Az ékek és reteszek állandó, nem oldható kötést hoznak létre.", false]]}, {"kerdes": "Hajtóművek jellemzői (Gépelemek IV.):", "valaszok": [["Csigahajtás – nagy áttétel", true], ["Szíjhajtás – rugalmas, túlterhelés elleni védelem", true], ["Lánchajtás – pozitív erőátvitel", true], ["Kötélhajtás – kifejezetten kis távolságokra", false]]}, {"kerdes": "Kiegyenlítő elemek (Gépelemek V.):", "valaszok": [["Lendkerék – a forgómozgás egyenletességének biztosítása", true], ["Regulátor – automatikus szabályozás", true], ["Csillapító elemek – rezgések csökkentése", true], ["Kiegyensúlyozó tömegek – a fordulatszám növelése", false]]}, {"kerdes": "Párhuzamos mértékegység-használat:", "valaszok": [["A hektár (ha) nem SI egység.", true], ["A Hgmm-t az orvoslásban (vérnyomás) ma is használják.", true], ["1 bar = 100 000 Pa", true], ["A psi SI egység.", false]]}, {"kerdes": "Mértékegységek gyakorlati alkalmazása:", "valaszok": [["Célszerű olyan prefixumot választani, hogy a mérőszám 0,1 és 1000 közé essen.", true], ["12235 N = 12,235 kN", true], ["A hekto, deka, deci és centi prefixumok csak meghatározott esetekben ajánlottak.", true], ["Nagy értéktartományoknál kerülni kell az azonos prefixum használatát.", false]]}, {"kerdes": "A liter jelölésével kapcsolatban igaz:", "valaszok": [["Megengedett a nagy „L” használata is, mert az „l” és az „1” könnyen összetéveszthető.", true], ["Ez az egyetlen nagybetűs mértékegységjel, amely nem személynévből származik.", true], ["A liter SI alapegység.", false]]}, {"tipus": "egy", "kerdes": "Mi az anyagmennyiség SI alapegysége?", "valaszok": ["liter (l)", "kilogramm (kg)", "kandela (cd)", "mól (mol)"], "helyes": 3}, {"tipus": "egy", "kerdes": "Mennyi 1 bar pascalban kifejezve?", "valaszok": ["1 000 000 Pa", "10 000 Pa", "100 000 Pa", "1 000 Pa"], "helyes": 2}, {"tipus": "egy", "kerdes": "Mennyi a piko (p) prefixum szorzója?", "valaszok": ["10^-9", "10^-6", "10^-15", "10^-12"], "helyes": 3}, {"tipus": "egy", "kerdes": "Mi a dimenzió?", "valaszok": ["a mérőszám nagysága", "a mértékegység rövidített jele", "a mértékegység számértéktől független tartalma", "a mérés pontossága"], "helyes": 2}, {"tipus": "egy", "kerdes": "Melyik gépcsoportba tartozik a szivattyú?", "valaszok": ["erőgép", "közlőmű", "egyszerű gép", "munkagép"], "helyes": 3}, {"tipus": "egy", "kerdes": "A 2019-es újradefiniálás óta melyik állandóhoz kötött a kilogramm?", "valaszok": ["Boltzmann-állandó", "a fény vákuumbeli sebessége", "Avogadro-szám", "Planck-állandó"], "helyes": 3}, {"tipus": "egy", "kerdes": "Melyik egyszerű gép?", "valaszok": ["dugattyús motor", "fogaskerék-hajtómű", "lejtő", "gördülőcsapágy"], "helyes": 2}, {"tipus": "csoport", "kerdes": "Csoportosítsd a gépeket a munka átalakulása szerint!", "csoportok": ["Erőgép", "Közlőmű", "Munkagép"], "elemek": [["szivattyú", 2], ["daru", 2], ["tengely", 1], ["vízturbina", 0], ["szíjhajtás", 1], ["belsőégésű motor", 0], ["eszterga", 2], ["villanymotor", 0], ["fogaskerékhajtás", 1]]}, {"tipus": "csoport", "kerdes": "SI alapegység vagy származtatott egység?", "csoportok": ["Alapegység", "Származtatott egység"], "elemek": [["pascal", 1], ["watt", 1], ["amper", 0], ["newton", 1], ["méter", 0], ["kelvin", 0], ["joule", 1], ["kandela", 0]]}, {"tipus": "csoport", "kerdes": "Sorold be a gépelemeket!", "csoportok": ["Kötőelem", "Hajtómű", "Kiegyenlítő elem"], "elemek": [["szegecs", 0], ["lendkerék", 2], ["regulátor", 2], ["lánchajtás", 1], ["csavar", 0], ["retesz", 0], ["csigahajtás", 1], ["csillapító", 2], ["kötélhajtás", 1]]}]}, {"id": "2", "cim": "2. Gépek, mechanikai munka", "kerdesek": [{"kerdes": "Newton I. törvénye:", "valaszok": [["Inerciarendszerben minden test megtartja nyugalmi állapotát vagy egyenes vonalú egyenletes mozgását, amíg kölcsönhatás nem kényszeríti változtatásra.", true], ["Ha a testre ható erők eredője nulla, akkor a gyorsulása is nulla.", true], ["Kimondja, hogy a gyorsulás egyenesen arányos a ható erővel.", false]]}, {"kerdes": "Newton II. törvénye:", "valaszok": [["a = F / m", true], ["F = dp/dt, ahol p = m·v a test impulzusa", true], ["A gyorsulás egyenesen arányos a test tömegével.", false]]}, {"kerdes": "Newton III. törvénye:", "valaszok": [["Az erők mindig párosával lépnek fel.", true], ["A két erő egyező nagyságú, azonos hatásvonalú, de ellentétes irányú.", true], ["A két erő ugyanarra a testre hat, ezért kioltják egymást.", false]]}, {"kerdes": "A mechanikai munkával kapcsolatban igaz:", "valaszok": [["Ha az erő párhuzamos az elmozdulással: W = F·s.", true], ["Mértékegysége: Nm = J.", true], ["Forgó rendszeren végzett munka: W = M·φ.", true], ["A munka állapotfüggő mennyiség, csak a végpontoktól függ.", false]]}, {"kerdes": "A munka vektoriális értelmezése (W = F·s·cos α):", "valaszok": [["α = 90° esetén nincs munkavégzés.", true], ["90° < α ≤ 180° esetén a munka negatív (fékező munka).", true], ["Csúszási súrlódásnál α = 180°.", true], ["A centripetális erő pozitív munkát végez.", false]]}, {"kerdes": "Ha az erő nem állandó a pálya mentén:", "valaszok": [["Az utat kis szakaszokra bontjuk, és a részmunkákat összegezzük.", true], ["Folytonos esetben a munka W = ∫F ds.", true], ["A munka ilyenkor nem határozható meg.", false]]}, {"kerdes": "Joule kísérletei és törvényei:", "valaszok": [["Lapátkerekes kísérletével kimutatta, hogy a mechanikai munka hővé alakítható.", true], ["A Joule–Lenz törvény szerint az áram által keltett hő az áramerősség négyzetével és az ellenállással arányos.", true], ["A Joule–Lenz törvény szerint a keletkező hő független az áramerősségtől.", false]]}, {"kerdes": "Joule munkásságának következményei:", "valaszok": [["Megalapozta az energiamegmaradás törvényét és a termodinamika I. főtételét.", true], ["A Joule–Kelvin effektus szerint gázok hirtelen tágulásakor hűtőhatás léphet fel.", true], ["Felismerte, hogy a gáz falra gyakorolt nyomása a részecskék ütközéséből származik.", true], ["Bebizonyította, hogy a testek korlátlan mértékben mágnesezhetők.", false]]}, {"kerdes": "A joule mértékegység:", "valaszok": [["1 J = 1 N · 1 m", true], ["1 J az 1 N erő 1 m-es (erőirányú) elmozdulása során végzett munka.", true], ["Egy kb. 100 g-os test 10 cm-rel való felemelése kb. 10 J munka.", false]]}, {"kerdes": "Energiatárolási módok hatásfoka:", "valaszok": [["Li-ion akkumulátor: 85–95%", true], ["Hidrogén (elektrolízis + tárolás + visszaalakítás): 30–50%", true], ["Szivattyús víztározó: 70–85%, jelenleg a legelterjedtebb", true], ["Lendkerék: hosszú távú, szezonális tárolásra ideális", false]]}, {"kerdes": "Energiatárolás – további jellemzők:", "valaszok": [["Sűrített levegős tárolás (CAES): 40–60%", true], ["A gravitációs tárolás (betontömbök emelése) kísérleti fázisban van.", true], ["A hidrogénes tárolás nagy előnye a magas hatásfok.", false], ["Az olvadt sós termikus tárolás kiváló napenergia-integrációra.", true]]}, {"kerdes": "Az energiagazdálkodás alapproblémája:", "valaszok": [["Az energia mindig a kívánt időpontban álljon rendelkezésre.", true], ["Ez a gépészmérnöki tervezés egyik legnagyobb aktuális kihívása.", true], ["Az energia tárolása veszteségmentesen megoldható.", false]]}, {"kerdes": "Mechanikai teljesítmény:", "valaszok": [["Haladó mozgásnál P = F·v", true], ["Forgó mozgásnál P = M·ω", true], ["Gyakorlati képlet: P[kW] ≈ M[Nm]·n[1/min] / 9550", true], ["1 kW ≈ 1,36 LE", true]]}, {"kerdes": "Mértékegységek és átszámítások:", "valaszok": [["1 W = 1 J/s", true], ["1 metrikus lóerő (LE) = 735,5 W", true], ["1 LE = 1000 W", false], ["Adott teljesítménynél nagy vonóerőhöz kisebb sebesség tartozik.", true]]}, {"kerdes": "Kinematikai alapfogalmak:", "valaszok": [["A sebesség az elmozdulás idő szerinti első deriváltja: v = ds/dt.", true], ["A megtett út a sebességfüggvény idő szerinti integrálja.", true], ["A gyorsulás mértékegysége m/s².", true], ["Az átlagsebesség a pillanatnyi sebességek számtani közepe.", false]]}, {"kerdes": "Egyenletes, illetve egyenletesen gyorsuló mozgás:", "valaszok": [["Egyenletes haladó mozgás dinamikai feltétele: ΣF = 0.", true], ["Állandó gyorsulásnál a sebesség az idővel egyenesen arányosan változik.", true], ["Egyenletes mozgásnál a testre ható erők eredője nem nulla.", false]]}, {"kerdes": "A munka kétféle jellege:", "valaszok": [["Munkaszolgáltatás: az F hajtóerő munkája.", true], ["Munkafogyasztás: a G ellenállás munkája.", true], ["Ha F = G, akkor W_F = W_G.", true], ["A mozgató erő nagysága független az ellenállástól.", false]]}, {"kerdes": "Az energia fogalma:", "valaszok": [["Munkavégző képesség, tárolt munka, amely felhasználható.", true], ["Formái pl. helyzeti, mozgási, hő- és villamos energia.", true], ["Az energia folyamatfüggő mennyiség, mint a munka.", false]]}, {"tipus": "egy", "kerdes": "Mekkora munkát végez az elmozdulásra merőleges erő?", "valaszok": ["negatív munkát", "F·s", "nullát", "maximális munkát"], "helyes": 2}, {"tipus": "egy", "kerdes": "Mennyi a teljesítmény forgó mozgásnál?", "valaszok": ["P = F·s", "P = M·ω", "P = m·a", "P = M/ω"], "helyes": 1}, {"tipus": "egy", "kerdes": "Hány watt 1 metrikus lóerő (LE)?", "valaszok": ["1000 W", "1360 W", "500 W", "735,5 W"], "helyes": 3}, {"tipus": "egy", "kerdes": "Melyik energiatárolási mód a legelterjedtebb jelenleg?", "valaszok": ["hidrogénes tárolás", "gravitációs tárolás (betontömbök)", "szivattyús víztározó", "lendkerék"], "helyes": 2}, {"tipus": "egy", "kerdes": "Melyik Newton-törvény írható fel F = dp/dt alakban?", "valaszok": ["egyik sem", "III. törvény", "I. törvény", "II. törvény"], "helyes": 3}, {"tipus": "egy", "kerdes": "Egy motor nyomatéka 95,5 Nm, fordulatszáma 1000 1/min. Mekkora a teljesítménye?", "valaszok": ["≈ 10 kW", "≈ 1 kW", "≈ 100 kW", "≈ 95,5 kW"], "helyes": 0}, {"tipus": "egy", "kerdes": "Mi a munka mértékegysége?", "valaszok": ["joule (J)", "newton (N)", "pascal (Pa)", "watt (W)"], "helyes": 0}, {"tipus": "csoport", "kerdes": "Milyen előjelű az erő munkája?", "csoportok": ["Pozitív", "Nulla", "Negatív"], "elemek": [["fékezőerő", 2], ["vízszintesen vitt táska súlyereje", 1], ["csúszási súrlódási erő", 2], ["vonóerő a mozgás irányában", 0], ["centripetális erő egyenletes körmozgásnál", 1], ["a leeső testre ható nehézségi erő", 0]]}, {"tipus": "csoport", "kerdes": "Sorold be az energiatárolókat hatásfok szerint!", "csoportok": ["85–95%", "70–85%", "30–60%"], "elemek": [["hidrogénes tárolás", 2], ["sűrített levegős tárolás (CAES)", 2], ["Li-ion akkumulátor", 0], ["szivattyús víztározó", 1]]}]}, {"id": "3", "cim": "3. Súrlódás és teljesítmény", "kerdesek": [{"kerdes": "A Coulomb-féle súrlódás feltételei:", "valaszok": [["A szilárd testeknek fizikai kapcsolatban kell lenniük (érintkezés).", true], ["Az érintkező felületek között pályanyomó (összeszorító) erőnek kell hatnia.", true], ["A felületek között relatív mozgásnak kell történnie.", true], ["A felületek között folyadékrétegnek kell lennie.", false]]}, {"kerdes": "A Coulomb-féle súrlódási modell:", "valaszok": [["A súrlódó erő állandó nagyságú, a mozgással ellentétes irányba hat.", true], ["F_s = μ · N", true], ["Nagymértékű egyszerűsítései miatt mérnöki számításokban nem alkalmazzák.", false], ["Az összes továbbfejlesztett súrlódási modellnek alkotóeleme.", true]]}, {"kerdes": "A súrlódási tényezővel (μ) kapcsolatban igaz:", "valaszok": [["Tapasztalati érték, kísérleti úton határozzák meg.", true], ["Egzakt képlettel kiszámítható.", false], ["A mérnöki gyakorlatban állandónak tekintjük, és táblázatból keressük ki.", true]]}, {"kerdes": "A súrlódási viszonyokat befolyásolja:", "valaszok": [["az anyagpárosítás", true], ["a felületi minőség (érdesség)", true], ["a felületek között lévő kenőanyag, szennyeződés", true], ["hőmérséklet, páratartalom, terhelési sebesség", true]]}, {"kerdes": "Súrlódási tényezők táblázata alapján:", "valaszok": [["Ugyanarra az anyagpárra a tapadási tényező nagyobb, mint a csúszási.", true], ["Autógumi száraz aszfalton: kb. 0,7–0,8", true], ["Vas jégen (csúszó): kb. 0,014", true], ["Autógumi nedves aszfalton nagyobb súrlódási tényezőjű, mint szárazon.", false]]}, {"kerdes": "Ferde húzás emelkedőn (α lejtőszög, β húzási szög), egyenletes mozgás:", "valaszok": [["A pályanyomó erő: N = G_n − F_n", true], ["F = G · (sin α + μ cos α) / (cos β + μ sin β)", true], ["A minimális vonóerő ott van, ahol a nevező maximális.", true], ["Egyenletes mozgásnál az eredő erő nem nulla.", false]]}, {"kerdes": "Optimális húzási szög (β_opt):", "valaszok": [["β_opt = arctan μ", true], ["μ = 0,1 esetén β_opt ≈ 5,71°", true], ["μ = 0,2 esetén β_opt ≈ 11,3°", true], ["β_opt erősen függ a lejtő α dőlésszögétől.", false]]}, {"kerdes": "Húzás és tolás összehasonlítása vízszintes síkon:", "valaszok": [["Húzáskor (β > 0) az emelő erőkomponens csökkenti a normálerőt: N = G − F·sin β.", true], ["Toláskor (β < 0) a lefelé mutató komponens növeli a normálerőt és a súrlódást.", true], ["Ugyanakkora |β| szögnél toláshoz nagyobb erő kell.", true], ["Húzáskor a súrlódó erő kisebb, mint toláskor (azonos |β| mellett).", true]]}, {"kerdes": "Munkavégzés és hatásfok lejtőn (egyenletes emelés):", "valaszok": [["F_t = G·sin α + F_s", true], ["Hasznos munka: W_h = G·Δh", true], ["Veszteségi munka: W_v = F_s·L", true], ["A lejtő hatásfoka 1-nél nagyobb is lehet.", false]]}, {"kerdes": "A lejtő és a mechanika aranyszabálya:", "valaszok": [["A lejtővel csökkentjük a szükséges mozgatóerőt (F_t < G).", true], ["A mozgatási út meghosszabbodik (L > Δh).", true], ["A lejtővel munkát spórolunk meg.", false], ["Az összes befektetett munka mindig meghaladja a közvetlen emelés munkáját (súrlódás esetén).", true]]}, {"kerdes": "Gépek egyenletes üzeme:", "valaszok": [["A jellemző mozgásforma időben állandó (stacionárius).", true], ["Vízszintes pályán egyenletes mozgásnál F_t − F_s = 0.", true], ["Egyenletes üzemben a gép folyamatosan gyorsul.", false]]}, {"tipus": "egy", "kerdes": "Coulomb modellje szerint a súrlódó erő:", "valaszok": ["F_s = N/μ", "F_s = μ·N", "F_s = μ/N", "F_s = μ·G·v"], "helyes": 1}, {"tipus": "egy", "kerdes": "Mekkora az optimális húzási szög, ha μ = 0,1?", "valaszok": ["0°", "45°", "≈ 5,71°", "≈ 11,3°"], "helyes": 2}, {"tipus": "egy", "kerdes": "Miért kell kisebb erő húzáskor, mint toláskor (azonos |β| mellett)?", "valaszok": ["mert toláskor nincs súrlódás", "mert húzáskor kisebb a súrlódási tényező", "mert húzáskor nő a normálerő", "mert húzáskor csökken a normálerő"], "helyes": 3}, {"tipus": "egy", "kerdes": "Mi a lejtő hatásfoka egyenletes emelésnél?", "valaszok": ["η = F_t / G", "η = F_s·L / (G·Δh)", "η = G·Δh / (F_t·L)", "η = L / Δh"], "helyes": 2}, {"tipus": "egy", "kerdes": "Melyik párosításnak legnagyobb a súrlódási tényezője?", "valaszok": ["autógumi – száraz aszfalt", "autógumi – nedves aszfalt", "vas – jég"], "helyes": 0}, {"tipus": "csoport", "kerdes": "Hogyan hat a súrlódó erőre (vízszintes síkon, ferde erővel mozgatva)?", "csoportok": ["Csökkenti", "Növeli"], "elemek": [["ferdén felfelé húzás", 0], ["ferdén lefelé tolás", 1], ["érdesebb felület", 1], ["nagyobb tömegű teher", 1], ["kenés (kisebb μ)", 0]]}, {"tipus": "csoport", "kerdes": "Lejtőn történő egyenletes emelés munkái:", "csoportok": ["Hasznos munka", "Veszteségi munka", "Összes munka"], "elemek": [["F_t·L", 2], ["a súrlódás miatt hővé alakuló energia", 1], ["G·Δh", 0], ["a húzóerő által végzett munka", 2], ["F_s·L", 1], ["a teher helyzeti energiájának növekedése", 0]]}]}, {"id": "4", "cim": "4. Dörzshajtás, szíjhajtás, hatásfok", "kerdesek": [{"kerdes": "Négy kötélágon függő teherrel rendelkező csigasor esetén:", "valaszok": [["G = 4F", true], ["Δs = 4Δh", true], ["Az áttétel i = v_F / v_G = 4", true], ["A csigasor munkát takarít meg.", false]]}, {"kerdes": "Dörzshajtás csúszásmentes esetben:", "valaszok": [["A főpontban a két kerék kerületi sebessége megegyezik.", true], ["i = ω1/ω2 = r2/r1 = M2/M1", true], ["A hatásfok η = 1.", true], ["i = d1/d2", false]]}, {"kerdes": "Csúszás (szlip) dörzs- és szíjhajtásnál:", "valaszok": [["s = (v1 − v2) / v1", true], ["P2 = P1·(1 − s)", true], ["η = 1 − s", true], ["d2 = i·d1·(1 + s)", false]]}, {"kerdes": "A szíjhajtás ágai és erői:", "valaszok": [["A feszes ág (F1) nagyobb húzóerőt közvetít.", true], ["Gyakorlati tapasztalat szerint F1/F2 ≈ 2.", true], ["Az átvitt kerületi erő: F_k = F1 − F2.", true], ["A tárcsákat összeszorító normálerő: F_sz = F1 − F2.", false]]}, {"kerdes": "A szíjhajtás jellemzői:", "valaszok": [["Egyszerű, rugalmas, zajmentes.", true], ["Bizonyos határok között túlterhelés ellen véd (megcsúszik).", true], ["Hatásfoka kb. 90–96%.", true], ["Merev kapcsolat, csúszás nélkül.", false]]}, {"kerdes": "Csúszás a szíjhajtásban:", "valaszok": [["v1 > v_szíj > v2", true], ["A csúszás miatt ω2 kisebb lesz, de M2 nem változik.", true], ["Ideális esetben a szíj tapad és nincs csúszás (v1 = v2).", true], ["A csúszás növeli a hatásfokot.", false]]}, {"kerdes": "A szlip csökkentésének módjai:", "valaszok": [["tengelytáv növelése", true], ["szíjfeszítő kerék használata", true], ["átfogási szög növelése", true], ["a súrlódási tényező csökkentése", false]]}, {"kerdes": "Szíjhajtás méretezése:", "valaszok": [["Helyes méretezéssel a megcsúszás teljes terhelésnél sem haladja meg az 5%-ot (s = 0,03–0,05).", true], ["Nagyobb teljesítményhez a szíjak darabszáma is növelhető (2–8 db).", true], ["Szíjhajtásnál a szlip általában 20–30%.", false]]}, {"kerdes": "Lapos szíj és ékszíj:", "valaszok": [["Az ékszíjnál a súrlódás mellett az ékhatás is növeli az erőátvitelt.", true], ["Az ékszíj kisebb feszítőerő mellett is nagyobb teljesítményt képes átvinni.", true], ["A lapos szíj trapéz keresztmetszetű.", false], ["Ékszíjnál a hajtási arány akár 1:6 is lehet.", true]]}, {"kerdes": "Szíjfeszítés hatásai:", "valaszok": [["Túl kis feszítés esetén a szíj megcsúszik, csökken a hatásfok.", true], ["Túl nagy feszítés esetén nő a csapágyterhelés.", true], ["Túl nagy feszítés esetén a szíj idő előtt elhasználódik.", true], ["A szíjfeszítő kerék csökkenti a szíj átfogási szögét.", false]]}, {"kerdes": "Fogaskerékhajtás alapjai:", "valaszok": [["A hajtó és hajtott kerék között merev kapcsolat van, csúszás csak a fogak felületén van.", true], ["Az áttétel i = ω1/ω2 = z2/z1.", true], ["A gördülőkörök érintkezési pontjában a kerületi sebesség azonos.", true], ["A fogaskerékhajtásban jelentős szlip lép fel.", false]]}, {"kerdes": "Fogaskerékhajtások típusai a tengelyek helyzete szerint:", "valaszok": [["párhuzamos tengelyek – hengeres fogaskerékhajtás", true], ["metsző tengelyek – kúpkerekes hajtás", true], ["kitérő tengelyek – csigahajtás", true], ["párhuzamos tengelyek – kúpkerekes hajtás", false]]}, {"kerdes": "Fogprofilok és csigahajtás:", "valaszok": [["Az evolvens fogprofil jellemző, könnyen gyártható.", true], ["Ciklois fogprofilt órákban, finommechanikában használnak.", true], ["Csigahajtással igen nagy áttétel valósítható meg egy lépésben.", true], ["z1 = 1, z2 = 120 csigahajtásnál n1 = 1440 1/min esetén n2 = 120 1/min.", false]]}, {"kerdes": "Sífelvonó hajtómű példa:", "valaszok": [["A szükséges motorteljesítmény P_m = P_vk / η_k.", true], ["36 kW kötélteljesítmény és η_k = 73% esetén P_m ≈ 49,3 kW.", true], ["A dob kerületi sebessége megegyezik a vonókötél sebességével.", true], ["A legnagyobb veszteség a villamos motorban keletkezett.", false]]}, {"kerdes": "Az energiaáram (Sankey) diagram:", "valaszok": [["Áttekinthető módon mutatja az energia útját.", true], ["Vizuálisan kiemeli a legnagyobb veszteségeket.", true], ["Segíti a hatásfok-javítási lehetőségek azonosítását.", true], ["Csak villamos gépekre alkalmazható.", false]]}, {"kerdes": "Terhelési fok (x = P_h / P_n):", "valaszok": [["x = 0: üresjárás", true], ["0 < x < 1: alulterhelt", true], ["x > 1: túlterhelt", true], ["A névleges teljesítmény a gép adattábláján feltüntetett, a méretezés alapjául szolgáló érték.", true]]}, {"kerdes": "Teljesítményveszteségek típusai:", "valaszok": [["Az állandó veszteség (P_v0) nem függ a terheléstől.", true], ["Mechanikai elvű gépeknél a változó veszteség a terheléssel arányos.", true], ["Villamos elvű gépeknél a változó veszteség a terhelés négyzetével arányos.", true], ["Áramlástechnikai gépeknél a változó veszteség a terheléssel egyenesen arányos.", false]]}, {"kerdes": "Hatásfok és terhelés kapcsolata:", "valaszok": [["Közlőművek és mechanikai elvű gépek hatásfoka a terhelés növelésével szigorúan monoton nő.", true], ["Villamos elvű gépek hatásfok–terhelés függvényének maximuma van.", true], ["Üresjáratban P_h = 0, tehát η = 0.", true], ["Az állandó veszteségek nagy terhelésnél válnak dominánssá.", false]]}, {"kerdes": "Változó terhelésű üzem:", "valaszok": [["Az átlagos hatásfok az üresjárat miatt mindig kisebb a gazdaságos hatásfoknál.", true], ["Átlagos hatásfok: η = W_h / W_ö.", true], ["A munka a P–t diagram alatti területtel arányos.", true], ["Közepes hasznos teljesítmény: P_köz = ΣW_hi · Σt_i", false]]}, {"kerdes": "Gazdaságos üzemeltetés:", "valaszok": [["A jobb hatásfokú gép nem minden esetben gazdaságosabb.", true], ["A gazdaságosság az eredmények és a ráfordítások viszonya.", true], ["A gazdaságossági kérdésre a változatvizsgálat ad választ.", true], ["A hatásfok és a gazdaságosság mindig összhangban van.", false]]}, {"kerdes": "Gépek változó sebességű üzeme:", "valaszok": [["Állandó gyorsítandó tömeg és állandó gyorsító erő állandó gyorsulást hoz létre.", true], ["Változó sebességű üzemnél az indítási és megállási szakaszt is vizsgáljuk.", true], ["Egyenetlenül változó mozgásnál a = dv/dt állandó.", false]]}, {"tipus": "egy", "kerdes": "s = 0,04 szlip esetén mekkora a dörzshajtás hatásfoka?", "valaszok": ["96%", "4%", "92%", "104%"], "helyes": 0}, {"tipus": "egy", "kerdes": "Csigahajtás: z1 = 1, z2 = 120, n1 = 1440 1/min. Mennyi n2?", "valaszok": ["120 1/min", "172 800 1/min", "12 1/min", "1440 1/min"], "helyes": 2}, {"tipus": "egy", "kerdes": "Szíjhajtásnál az átvitt kerületi erő:", "valaszok": ["F1 + F2", "F1 · F2", "F1 − F2", "F1 / F2"], "helyes": 2}, {"tipus": "egy", "kerdes": "x = 1,2 terhelési foknál a gép:", "valaszok": ["alulterhelt", "üresjáratban van", "pontosan névlegesen terhelt", "túlterhelt"], "helyes": 3}, {"tipus": "egy", "kerdes": "Metsző tengelyek közötti hajtásra alkalmas:", "valaszok": ["hengeres fogaskerékhajtás", "kúpkerekes hajtás", "csigahajtás", "lapos szíjhajtás"], "helyes": 1}, {"tipus": "egy", "kerdes": "A motor 49,3 kW-ot ad le, a közlőmű hatásfoka 73%. Mekkora a kötélteljesítmény?", "valaszok": ["≈ 36 kW", "≈ 67,5 kW", "≈ 49,3 kW", "≈ 13,3 kW"], "helyes": 0}, {"tipus": "csoport", "kerdes": "Hogyan függ a változó veszteség a terheléstől?", "csoportok": ["∝ x (mechanikai elvű)", "∝ x² (villamos elvű)", "∝ x³ (áramlástechnikai)"], "elemek": [["szíjhajtás", 0], ["transzformátor", 1], ["szivattyú", 2], ["fogaskerékhajtás", 0], ["villamos motor", 1], ["ventilátor", 2]]}, {"tipus": "csoport", "kerdes": "Tengelyhelyzet és hajtás:", "csoportok": ["Párhuzamos tengelyek", "Metsző tengelyek", "Kitérő tengelyek"], "elemek": [["hengeres fogaskerékhajtás", 0], ["szíjhajtás", 0], ["kúpkerekes hajtás", 1], ["lánchajtás", 0], ["csigahajtás", 2]]}, {"tipus": "csoport", "kerdes": "Szíjfeszítés hatásai:", "csoportok": ["Túl kicsi feszítés", "Túl nagy feszítés"], "elemek": [["a szíj idő előtt elhasználódik", 1], ["nő a csapágyterhelés", 1], ["csökken a hatásfok", 0], ["a szíj megcsúszik", 0]]}]}, {"id": "5", "cim": "5. Energiaátvitel folyadékokban", "kerdesek": [{"kerdes": "Folyadékok és szilárd anyagok összehasonlítása:", "valaszok": [["Szilárd testnél a γ deformáció (egy határig) arányos a τ csúsztatófeszültséggel.", true], ["Folyadéknál a deformáció sebessége (dγ/dt) arányos a τ csúsztatófeszültséggel.", true], ["Nyugvó folyadékban tartósan fenntartható nyírófeszültség.", false], ["A folyadékok nyugvásbeli súrlódása zérus.", true]]}, {"kerdes": "A tapadás törvénye és a sebességmegoszlás két lap között:", "valaszok": [["A fallal érintkező folyadék sebessége a falnál megegyezik a fal sebességével.", true], ["Az álló laphoz legközelebbi folyadék sebessége vx = 0.", true], ["A két lap között a sebességmegoszlás lineáris (dvx/dy állandó).", true], ["A két lap között a sebességmegoszlás parabolikus.", false]]}, {"kerdes": "Newton viszkozitási törvénye és a viszkozitás:", "valaszok": [["τ = μ · dvx/dy", true], ["μ a dinamikai viszkozitás.", true], ["A kinematikai viszkozitás ν = μ/ρ, mértékegysége m²/s.", true], ["A kinematikai viszkozitás ν = μ·ρ.", false]]}, {"kerdes": "Az ideális folyadék:", "valaszok": [["homogén", true], ["összenyomhatatlan", true], ["áramlása súrlódásmentes", true], ["a valóságban is létező közeg", false]]}, {"kerdes": "A valóságos folyadékokkal kapcsolatban igaz:", "valaszok": [["10 m magas vízoszlop alján a víz kb. 0,0044%-kal sűrűbb, mint a felszínen.", true], ["A legkevésbé elhanyagolható tulajdonságuk a súrlódás.", true], ["Molekuláris szerkezetük miatt nem homogének.", true], ["Teljesen összenyomhatatlanok.", false]]}, {"kerdes": "Folyadékok műszaki jellemzői:", "valaszok": [["Térfogatáram: Q = V/t [m³/s]", true], ["Tömegáram: ṁ = ρ·Q [kg/s]", true], ["A víz sűrűsége kb. 1000 kg/m³, a higanyé kb. 13 595 kg/m³.", true], ["A tömegáram mértékegysége m³/s.", false]]}, {"kerdes": "A folytonosság (kontinuitás) törvénye:", "valaszok": [["Elágazás nélküli csőben a be- és kilépő tömegáram egyenlő.", true], ["Cseppfolyós közegnél A1·v1 = A2·v2.", true], ["A keresztmetszet és a sebesség egymással fordítottan arányos.", true], ["Ha a csőátmérő felére csökken, a sebesség a kétszeresére nő.", false]]}, {"kerdes": "Stacionárius és instacionárius áramlás:", "valaszok": [["Stacionárius áramlásnál a sebesség csak a hely függvénye.", true], ["Instacionárius áramlásnál a sebesség az idő függvénye is.", true], ["Egy szabálytalanul nyitott-zárt szelep instacionárius áramlást okoz.", true], ["Stacionárius áramlásnál a sebesség csak az idő függvénye.", false]]}, {"kerdes": "Folyadék–gőz fázisátalakulás (p–v diagram):", "valaszok": [["A kétfázisú tartományban párolgáskor a térfogat jelentősen változik, a nyomás állandó.", true], ["A kritikus hőmérséklet felett az adott gáz nem cseppfolyósítható.", true], ["Vízre T_krit ≈ 647 K.", true], ["A cseppfolyós fázisban a térfogat a nyomás hatására erősen változik.", false]]}, {"kerdes": "Hidrosztatikai nyomás:", "valaszok": [["p = ρ·g·H", true], ["A nyomás a mélységgel lineárisan nő.", true], ["1 bar = 100 000 Pa = 100 kPa = 0,1 MPa", true], ["1 bar = 1 MPa", false]]}, {"kerdes": "A higanyos barométer:", "valaszok": [["A higanyoszlop magassága arányos a légnyomással.", true], ["A Torricelli-féle űrt valójában higanygőz tölti ki.", true], ["A Torricelli-féle űr abszolút vákuum.", false]]}, {"kerdes": "A nyomásskála nullpontja:", "valaszok": [["Abszolút skála: a nullpontot az abszolút vákuum definiálja.", true], ["Relatív skála: a nullpont az atmoszférikus nyomáshoz igazított.", true], ["750 mmHg kb. 1 bar.", true], ["A relatív skálán negatív nyomás nem értelmezhető.", false]]}, {"kerdes": "Felhajtóerő, Arkhimédész törvénye:", "valaszok": [["A felhajtóerő nagysága megegyezik a kiszorított folyadék súlyával.", true], ["A felhajtóerő a test által kiszorított folyadék sűrűségétől függ.", true], ["920 kg/m³ sűrűségű jégtábla kb. 92%-a merül a vízbe.", true], ["A felhajtóerő mindig egyenlő a test teljes súlyával.", false]]}, {"kerdes": "Nyomásmérés U-csöves manométerrel:", "valaszok": [["A „h” kitérés függ a manométer helyzetétől, a mért „p” nyomás nem.", true], ["Gáz mérésekor a gázoszlop hatása elhanyagolható, mert ρ_levegő << ρ_Hg.", true], ["100 mm higanyoszlopnyi depresszió 1 bar mellett kb. 13,3%-os vákuumot jelent.", true], ["A manométer a kitérést a hőmérséklet alapján méri.", false]]}, {"kerdes": "Jellemző gumiabroncs-nyomások:", "valaszok": [["autó: 1,8–2 bar", true], ["busz: 4–5 bar", true], ["versenybicikli: 6–8 bar", true], ["autó: 18–20 bar", false]]}, {"tipus": "egy", "kerdes": "Mi a kinematikai viszkozitás mértékegysége?", "valaszok": ["N/m²", "m²/s", "kg/m³", "Pa·s"], "helyes": 1}, {"tipus": "egy", "kerdes": "Mekkora a hidrosztatikai nyomás 10 m mélyen vízben (ρ = 1000 kg/m³, g ≈ 9,81 m/s²)?", "valaszok": ["≈ 9,8 kPa", "≈ 98 kPa", "≈ 0,98 kPa", "≈ 981 kPa"], "helyes": 1}, {"tipus": "egy", "kerdes": "A csőátmérő felére csökken. Hányszorosára nő az áramlási sebesség?", "valaszok": ["√2-szeresére", "2-szeresére", "8-szorosára", "4-szeresére"], "helyes": 3}, {"tipus": "egy", "kerdes": "Mi jellemzi a stacionárius áramlást?", "valaszok": ["a sebesség a helytől és az időtől is függ", "a sebesség mindenhol nulla", "a sebesség csak a hely függvénye", "a sebesség csak az idő függvénye"], "helyes": 2}, {"tipus": "egy", "kerdes": "A 920 kg/m³ sűrűségű jég térfogatának mekkora része merül vízbe?", "valaszok": ["100%", "92%", "50%", "8%"], "helyes": 1}, {"tipus": "egy", "kerdes": "Mi a tömegáram?", "valaszok": ["ṁ = ρ·v", "ṁ = ρ·Q", "ṁ = Q/ρ", "ṁ = V/t"], "helyes": 1}, {"tipus": "csoport", "kerdes": "Ideális vagy valóságos folyadék tulajdonsága?", "csoportok": ["Ideális folyadék", "Valóságos folyadék"], "elemek": [["súrlódásmentes", 0], ["kismértékben összenyomható", 1], ["molekuláris szerkezetű", 1], ["belső súrlódása van", 1], ["homogén", 0], ["összenyomhatatlan", 0]]}, {"tipus": "csoport", "kerdes": "Abszolút vagy relatív nyomásskála?", "csoportok": ["Abszolút skála", "Relatív skála"], "elemek": [["a gumiabroncs-nyomásmérő ezt mutatja", 1], ["nullpontja az abszolút vákuum", 0], ["nullpontja a légköri nyomás", 1], ["értéke nem lehet negatív", 0]]}]}, {"id": "6", "cim": "6. Kontinuitás és energiamegmaradás", "kerdesek": [{"kerdes": "Túlhevített gőz és gáz:", "valaszok": [["A jobb oldali határológörbe közelében lévő állapotoknál túlhevített gőzről beszélünk.", true], ["T >> T_krit esetén gázról beszélünk.", true], ["A levegő a legtöbb műszaki alkalmazásban gáznak tekinthető.", true], ["A levegő gázállandója R = 8314,3 J/(kg·K).", false]]}, {"kerdes": "Gázállandó:", "valaszok": [["R = R_u / M", true], ["Levegőre M = 29 kg/kmol.", true], ["Levegőre R ≈ 287 J/(kg·K).", true], ["Az univerzális gázállandó R_u ≈ 287 J/(kg·K).", false]]}, {"kerdes": "A kavitáció jelensége:", "valaszok": [["Az áramló folyadékban a nyomás a telített gőznyomásig csökken, gőzbuborékok keletkeznek.", true], ["A buborékok nagyobb nyomású helyre kerülve összeroppannak.", true], ["A szilárd felületek roncsolását kavitációs eróziónak nevezzük.", true], ["Kavitáció csak magas hőmérsékleten jöhet létre.", false]]}, {"kerdes": "Hol fordulhat elő kavitáció?", "valaszok": [["hajócsavarok", true], ["centrifugálszivattyúk", true], ["vízerőművi turbinák", true], ["villamos transzformátorok", false]]}, {"kerdes": "Gázok viszkozitása:", "valaszok": [["Forrása a rétegek közötti molekuláris impulzuscsere.", true], ["A hőmérséklet növekedésével nő.", true], ["Adott hőmérsékleten a nyomás növelése nem változtatja meg érdemben.", true], ["A hőmérséklet növekedésével csökken.", false]]}, {"kerdes": "Cseppfolyós közegek viszkozitása:", "valaszok": [["Forrása elsősorban a molekulák közötti vonzóerő.", true], ["A hőmérséklet növekedésével csökken.", true], ["A nyomás hatására kialakuló viszkozitásváltozásnak nincs gyakorlati jelentősége.", true], ["A hőmérséklet növekedésével nő.", false]]}, {"kerdes": "Cseppfolyós és légnemű közeg összehasonlítása:", "valaszok": [["Cseppfolyós közegben a molekulák távolsága ≈ d0, légneműben ≈ 10·d0.", true], ["Folyadéknál 1000 bar nyomás kb. 5% térfogatcsökkenést okoz.", true], ["A folyadék szabad felszínt képez, a gáz kitölti a rendelkezésre álló teret.", true], ["Gáznál T = állandó esetén a térfogat a nyomással egyenesen arányos.", false]]}, {"kerdes": "Nyomástér és sebességtér:", "valaszok": [["A nyomás skalármennyiség, értéke egy pontban független a felület irányításától.", true], ["A nyomásgradiens a legnagyobb nyomásnövekedés irányába mutat.", true], ["A sebességtér vektortér, három skalártérrel is leírható.", true], ["A nyomás vektormennyiség.", false]]}, {"kerdes": "A D deriválttenzor felbontása:", "valaszok": [["D egy 3×3-as mátrix.", true], ["Szimmetrikus része (E) a folyadékelem alakváltozását (deformációját) írja le.", true], ["Aszimmetrikus része (Ω) az anyagelem merev forgását jellemzi.", true], ["A szimmetrikus részre E_ij = −E_ji.", false]]}, {"kerdes": "A sebességtér divergenciája:", "valaszok": [["Skalár mennyiség.", true], ["div v > 0: forrás", true], ["div v = 0: inkompresszibilis áramlás", true], ["div v < 0: forrás", false]]}, {"kerdes": "Integráltételek és rotáció:", "valaszok": [["A Gauss–Osztrogradszkij-tétel a zárt felületen kiáramló térfogatáramot a divergencia térfogati integráljával kapcsolja össze.", true], ["A Stokes-tétel a cirkulációt a rotáció felületi integráljával kapcsolja össze.", true], ["rot v = 2Ω", true], ["rot v = Ω/2", false]]}, {"kerdes": "Anyagmegmaradás áramló közegben:", "valaszok": [["Q = A·v", true], ["ṁ = ρ·A·v", true], ["ρ = áll. esetén A1·v1 = A2·v2", true], ["A tömegáram a hely függvényében változik.", false]]}, {"kerdes": "A Bernoulli-egyenlet:", "valaszok": [["p + ρgh + ρv²/2 = állandó (áramvonal mentén)", true], ["Ideális, súrlódásmentes, állandósult áramlásra érvényes.", true], ["Ha a folyadék gyorsul (v nő), a nyomás csökken.", true], ["Valóságos, súrlódásos folyadékra veszteségtag nélkül is pontosan érvényes.", false]]}, {"kerdes": "A Bernoulli-egyenlet alakjai:", "valaszok": [["Térfogategységre felírva minden tag mértékegysége Pa = J/m³.", true], ["Súlyegységre (ρg-vel osztva) minden tag mértékegysége m.", true], ["Víz esetén célszerű a súlyegységre vetített forma.", true], ["Levegő esetén célszerű a súlyegységre vetített forma, mert kis számokat kapunk.", false]]}, {"kerdes": "Bernoulli-példák tanulságai:", "valaszok": [["A vizes csőpéldában a mozgási energia tag elhanyagolható volt.", true], ["A súlyegységre vetített energia egyenértékű a szivattyúk emelőmagasságával (H).", true], ["A légvezetékes példában a helyzeti és mozgási tag azonos nagyságrendű volt.", true], ["Levegőnél a mozgási energia tag mindig elhanyagolható.", false]]}, {"kerdes": "A Venturi-cső:", "valaszok": [["Elemei: konfúzor, torok (nyak), diffúzor.", true], ["Nyomáskülönbség mérésével a térfogatáram meghatározható.", true], ["A torokban a legkisebb a nyomás.", true], ["A torokban a legkisebb a sebesség.", false]]}, {"kerdes": "Hidrodinamikai gépek csoportosítása:", "valaszok": [["Az energiafelvevő gépek közé tartoznak a szivattyúk (villamos → mechanikai → folyadék).", true], ["Az energiaátadó gépek közé tartoznak a turbinák (folyadék → mechanikai → villamos).", true], ["A dugattyús és fogaskerekes szivattyú térfogat-kiszorításos elvű.", true], ["A vízturbina energiafelvevő gép.", false]]}, {"kerdes": "Hidraulikus elemek fő csoportjai:", "valaszok": [["hidrosztatikus energia-átalakítók", true], ["hidraulikus irányítókészülékek", true], ["kiegészítő szerelvények", true], ["villamos motorok", false]]}, {"kerdes": "Hidraulikus rendszerek veszteségei:", "valaszok": [["volumetrikus veszteség", true], ["hidraulikus veszteség", true], ["mechanikai veszteség", true], ["hiszterézis veszteség", false]]}, {"kerdes": "Útszelepek jelölése:", "valaszok": [["A számlálóban a csatlakozások száma áll.", true], ["A nevezőben a működési helyzetek száma áll.", true], ["A számlálóban a működési helyzetek száma áll.", false]]}, {"kerdes": "Fűtési szivattyú példa (q = 8 dm³/min, ¾\" és ½\" cső):", "valaszok": [["A ½\"-os csőben nagyobb a vízsebesség, mint a ¾\"-osban.", true], ["A két csőben a térfogatáram azonos.", true], ["A két csőben azonos a vízsebesség.", false]]}, {"tipus": "egy", "kerdes": "A Bernoulli-egyenletet súlyegységre felírva a tagok mértékegysége:", "valaszok": ["m/s", "Pa", "J", "m"], "helyes": 3}, {"tipus": "egy", "kerdes": "Hol a legkisebb a nyomás a Venturi-csőben?", "valaszok": ["a konfúzor elején", "mindenhol azonos", "a diffúzor végén", "a toroknál"], "helyes": 3}, {"tipus": "egy", "kerdes": "Mekkora a levegő gázállandója?", "valaszok": ["≈ 287 J/(kg·K)", "≈ 1005 J/(kg·K)", "≈ 461 J/(kg·K)", "≈ 8314 J/(kg·K)"], "helyes": 0}, {"tipus": "egy", "kerdes": "Mit jelent a div v = 0?", "valaszok": ["inkompresszibilis áramlást", "nyelőt", "örvényes áramlást", "forrást"], "helyes": 0}, {"tipus": "egy", "kerdes": "Melyik energiaátadó gép?", "valaszok": ["kompresszor", "vízturbina", "ventilátor", "centrifugálszivattyú"], "helyes": 1}, {"tipus": "egy", "kerdes": "Hogyan változik a gázok viszkozitása a hőmérséklet növelésével?", "valaszok": ["nő", "előbb csökken, majd nő", "csökken", "nem változik"], "helyes": 0}, {"tipus": "egy", "kerdes": "Mivel egyenlő a sebességtér rotációja?", "valaszok": ["2Ω", "Ω", "Ω/2", "mindig 0"], "helyes": 0}, {"tipus": "csoport", "kerdes": "Energiafelvevő vagy energiaátadó gép?", "csoportok": ["Energiafelvevő", "Energiaátadó"], "elemek": [["vízturbina", 1], ["dugattyús szivattyú", 0], ["gőzturbina", 1], ["ventilátor", 0], ["centrifugálszivattyú", 0]]}, {"tipus": "csoport", "kerdes": "Cseppfolyós vagy légnemű közeg?", "csoportok": ["Cseppfolyós", "Légnemű"], "elemek": [["kitölti a rendelkezésre álló teret", 1], ["molekulatávolság ≈ 10·d0", 1], ["viszkozitása a hőmérséklettel nő", 1], ["molekulatávolság ≈ d0", 0], ["szabad felszínt képez", 0], ["viszkozitása a hőmérséklettel csökken", 0]]}]}, {"id": "7", "cim": "7. Mágnesesség", "kerdesek": [{"kerdes": "A mágnesesség eredete:", "valaszok": [["Az elektromos töltések mozgására, illetve az elektronok spinjére és pályamozgására vezethető vissza.", true], ["Ampère köráram-elmélete alapvetően nem igaz (vannak szigetelő ferritek).", true], ["Az elektron spinje kvantált belső tulajdonság.", true], ["Ampère köráram-elmélete teljes mértékben helytálló.", false]]}, {"kerdes": "Vasércek mágneses tulajdonságai:", "valaszok": [["A magnetit (Fe3O4) ferromágneses, vastartalma kb. 72,4%.", true], ["A hematit (Fe2O3) antiferromágneses.", true], ["A magnetit antiferromágneses.", false]]}, {"kerdes": "A Föld mágneses tere:", "valaszok": [["A Föld déli mágneses pólusa a földrajzi északi sark közelében van.", true], ["A mágneses tengely kb. 11,3°-kal tér el a forgástengelytől.", true], ["A mágneses pólusok évente kb. 10–15 km-t vándorolnak.", true], ["Magyarországon a földi mágneses tér kb. 470 μT.", false]]}, {"kerdes": "A dinamó-effektus és a térerősség eloszlása:", "valaszok": [["A külső magban áramló vas-nikkel olvadék örvényáramai gerjesztik a mágneses teret.", true], ["Az erővonalak zárt görbék: az északi pólusból lépnek ki, a délibe érkeznek be.", true], ["A legnagyobb értékek a pólusok közelében mérhetők.", true], ["A legkisebb térerősség a pólusok közelében mérhető.", false]]}, {"kerdes": "A Föld mágneses védőpajzsának gyengülése:", "valaszok": [["A mérések szerint 10 évente kb. 5%-ot gyengül.", true], ["A póluscsere átlagosan 200 ezer évente történik.", true], ["A Dél-atlanti anomália területén a műholdak elektronikája nagyobb eséllyel hibásodik meg.", true], ["A mágneses tér erőssége évszázadok óta állandó.", false]]}, {"kerdes": "A sarki fény:", "valaszok": [["A beérkező töltött részecskék gerjesztik a levegő atomjait.", true], ["Az oxigén zöld és vörös, a nitrogén kékes vonalai láthatók.", true], ["Aurora borealis = északi fény", true], ["Aurora australis = északi fény", false]]}, {"kerdes": "A mágneses tér:", "valaszok": [["A mágneses indukció (B) mértékegysége a tesla (T).", true], ["Vákuumban B = μ0·H.", true], ["Anyagban B = μ0·μr·H.", true], ["A térvonalak az anyagban elkezdődhetnek és végződhetnek.", false]]}, {"kerdes": "Mágnesesség fő típusai – relatív permeabilitás:", "valaszok": [["Diamágneses: μr < 1 (kicsivel)", true], ["Paramágneses: μr > 1 (de csak kicsivel)", true], ["Ferromágneses: nagyon nagy, akár több ezres", true], ["Diamágneses: μr >> 1", false]]}, {"kerdes": "Anyagok besorolása:", "valaszok": [["Fe, Co, Ni – ferromágneses", true], ["Al, Ti, Mg – paramágneses", true], ["MnO, NiO, Cr – antiferromágneses", true], ["réz, ezüst, arany – ferromágneses", false]]}, {"kerdes": "Doménstruktúra ferromágneses anyagokban:", "valaszok": [["Minden domén teljesen mágnesezett.", true], ["Rendezetlen domének esetén az anyag makroszkopikusan nem mágneses lehet.", true], ["Mágnesezéskor a doménfalak elmozdulnak, a kedvező orientációjú domének megnőnek.", true], ["A doménfalmozgás lineáris viselkedést eredményez, hiszterézis nélkül.", false]]}, {"kerdes": "Mágneses hiszterézis (B–H görbe):", "valaszok": [["Br a remanencia (maradék mágnesesség).", true], ["Hc a koercitív erő.", true], ["A hurok területe a veszteséggel arányos.", true], ["Lágymágneses anyagoknál nagy hurokterület a kívánatos.", false]]}, {"kerdes": "Veszteségek váltakozó mágneses térben:", "valaszok": [["hiszterézis veszteség", true], ["örvényáram-veszteség", true], ["reluktancia (relaxációs) veszteség", true], ["volumetrikus veszteség", false]]}, {"kerdes": "Az anizotrópia fajtái:", "valaszok": [["alakanizotrópia", true], ["indukált anizotrópia", true], ["kristályanizotrópia", true], ["viszkózus anizotrópia", false]]}, {"kerdes": "A Lorentz-erő:", "valaszok": [["F = q·(v × B)", true], ["Az erő mindig merőleges a sebességre és a mágneses térre.", true], ["A mágneses tér nem végez munkát a töltésen, csak eltéríti.", true], ["A Lorentz-erő növeli a részecske sebességének nagyságát.", false]]}, {"kerdes": "Töltött részecske mozgása mágneses térben (v ⊥ B):", "valaszok": [["F = q·v·B", true], ["A részecske körpályára kényszerül, sugara r = m·v / (q·B).", true], ["Ezt a sugarat gyroradiusnak vagy Larmor-sugárnak nevezik.", true], ["A részecske egyenes vonalú pályán halad tovább.", false]]}, {"kerdes": "Áramjárta vezető:", "valaszok": [["Az áram mágneses teret kelt a vezető körül.", true], ["Jobbkéz-szabály: a hüvelykujj az áram irányát, az ujjak a mágneses tér irányát mutatják.", true], ["Ampère-féle körintegrál: ∮B·dl = μ0·I", true], ["Az áramjárta vezető körül nem alakul ki mágneses tér.", false]]}, {"kerdes": "Párhuzamos áramjárta vezetők:", "valaszok": [["Az egyirányú áramok vonzzák egymást.", true], ["Az ellentétes irányú áramok taszítják egymást.", true], ["Az egyirányú áramok taszítják egymást.", false]]}, {"kerdes": "Mérnöki mágneses anyagok:", "valaszok": [["Nagy permeabilitású anyagok pl. szilíciumacél (FeSi), FeCo, nanokristályos Finemet.", true], ["A Fe65Co35 ötvözet telítési indukciója Bs ≈ 2,36 T.", true], ["A nagy permeabilitású anyagok növelik a tekercsek mágneses terét.", true], ["A permeabilitás az anyag elektromos vezetőképességének mértéke.", false]]}, {"tipus": "egy", "kerdes": "Mi a mágneses indukció (B) mértékegysége?", "valaszok": ["weber (Wb)", "henry (H)", "amper/méter (A/m)", "tesla (T)"], "helyes": 3}, {"tipus": "egy", "kerdes": "Melyik anyag diamágneses?", "valaszok": ["nikkel", "alumínium", "réz", "vas"], "helyes": 2}, {"tipus": "egy", "kerdes": "Milyen irányú a Lorentz-erő?", "valaszok": ["párhuzamos a sebességgel", "a sebességgel ellentétes", "merőleges a sebességre és a mágneses térre is", "párhuzamos a mágneses térrel"], "helyes": 2}, {"tipus": "egy", "kerdes": "Mit jelent a hiszterézishurok területe?", "valaszok": ["egy átmágnesezési ciklus veszteségét", "a remanenciát", "a telítési indukciót", "a koercitív erőt"], "helyes": 0}, {"tipus": "egy", "kerdes": "Mekkora a Larmor-sugár?", "valaszok": ["r = v·B / (m·q)", "r = m·v / (q·B)", "r = m·q / (v·B)", "r = q·B / (m·v)"], "helyes": 1}, {"tipus": "egy", "kerdes": "Mekkora kb. a földi mágneses tér Magyarországon?", "valaszok": ["470 µT", "47 mT", "47 µT", "4,7 T"], "helyes": 2}, {"tipus": "egy", "kerdes": "Melyik állítás igaz a magnetitre?", "valaszok": ["Fe2O3, ferromágneses", "Fe3O4, antiferromágneses", "Fe3O4, ferromágneses", "Fe2O3, diamágneses"], "helyes": 2}, {"tipus": "csoport", "kerdes": "Sorold be az anyagokat mágneses viselkedésük szerint!", "csoportok": ["Ferromágneses", "Paramágneses", "Diamágneses", "Antiferromágneses"], "elemek": [["nikkel", 0], ["NiO", 3], ["víz", 2], ["titán", 1], ["vas", 0], ["ezüst", 2], ["alumínium", 1], ["MnO", 3], ["magnézium", 1], ["réz", 2], ["kobalt", 0]]}, {"tipus": "csoport", "kerdes": "Veszteség vagy anizotrópia?", "csoportok": ["Veszteség váltakozó térben", "Anizotrópia fajtája"], "elemek": [["örvényáram", 0], ["indukált anizotrópia", 1], ["alakanizotrópia", 1], ["hiszterézis", 0], ["reluktancia (relaxációs)", 0], ["kristályanizotrópia", 1]]}]}], "tantargy": "Általános Géptan"};
+const SUBJ = DATA.tantargy || 'Általános Géptan';
 
 const SVG_CHECK = '<svg width="14" height="14" viewBox="0 0 24 24"><path d="M4 12.5l5 5L20 6.5" fill="none" stroke="#fff" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
-const SVG_X = c => `<svg width="14" height="14" viewBox="0 0 24 24"><path d="M5 5L19 19M19 5L5 19" fill="none" stroke="${c||'#e53935'}" stroke-width="3" stroke-linecap="round"/></svg>`;
+const SVG_X = '<svg width="14" height="14" viewBox="0 0 24 24"><path d="M5 5L19 19M19 5L5 19" fill="none" stroke="#e53935" stroke-width="3" stroke-linecap="round"/></svg>';
+const TYPE_NAME = { igazhamis: 'Igaz–hamis', egy: 'Egy helyes válasz', csoport: 'Csoportosítás' };
+const TIME_PER = { igazhamis: 30, egy: 20, csoport: 45 };
 
 const $ = s => document.querySelector(s);
-const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const $$ = s => document.querySelectorAll(s);
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c])).replace(/\^(-?\d+)/g, '<sup>$1</sup>');
 const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+const typeOf = q => q.tipus || 'igazhamis';
+const fmt = s => String(Math.floor(s / 60)).padStart(2, '0') + ':' + String(s % 60).padStart(2, '0');
+function store(k, v) { k = SUBJ + '_' + k; try { if (v === undefined) return JSON.parse(localStorage.getItem(k)); localStorage.setItem(k, JSON.stringify(v)); } catch (e) { return null; } }
 
-function store(k, v) { k = (DATA.tantargy || '') + '_' + k; try { if (v === undefined) return JSON.parse(localStorage.getItem(k)); localStorage.setItem(k, JSON.stringify(v)); } catch (e) { return null; } }
+let T = null, timerId = null;
 
-let T = null;         // aktuális teszt állapota
-let timerId = null;
-
-/* ---------------- főmenü ---------------- */
+/* ================= főmenü ================= */
 function renderMenu() {
   const all = DATA.eloadasok.reduce((s, e) => s + e.kerdesek.length, 0);
   const items = DATA.eloadasok.map(e => ({ id: e.id, cim: e.cim, n: e.kerdesek.length, num: e.id, kiemelt: e.kiemelt }));
@@ -204,98 +256,85 @@ function renderMenu() {
     const b = store('best_' + it.id);
     return `<div class="lec" data-id="${it.id}">
       <div class="num">${it.num}</div>
-      <div class="t"><b>${esc(it.cim.replace(/^\d+\.\s*/, ''))}${it.kiemelt ? '<span class="badge">★ kiemelten fontos</span>' : ''}</b><span>${it.n} kérdés a bankban</span></div>
+      <div class="t"><b>${esc(it.cim.replace(/^\d+\.\s*/, ''))}${it.kiemelt ? '<span class="badge">★ kiemelten fontos</span>' : ''}</b><span>${it.n} kérdés</span></div>
       <div class="best">${b != null ? 'Legjobb: ' + b + '%' : ''}</div>
-      <button class="btn primary">Kitöltés</button>
-    </div>`;
+      <button class="btn primary">Kitöltés</button></div>`;
   }).join('');
-  document.querySelectorAll('.lec').forEach(el => el.onclick = () => startTest(el.dataset.id));
+  $$('.lec').forEach(el => el.onclick = () => startTest(el.dataset.id));
 }
 
-/* ---------------- teszt indítása ---------------- */
-function buildPool(id) {
-  const lecs = id === 'ALL' ? DATA.eloadasok : DATA.eloadasok.filter(e => e.id === id);
-  const pool = [];
-  lecs.forEach(e => e.kerdesek.forEach(q => pool.push({ ...q, src: e.cim })));
-  return pool;
+/* ================= teszt indítása ================= */
+function prepare(q, mix) {
+  const t = typeOf(q);
+  if (t === 'egy') {
+    const idx = q.valaszok.map((_, i) => i), order = mix ? shuffle(idx) : idx;
+    return { ...q, valaszok: order.map(i => q.valaszok[i]), helyes: order.indexOf(q.helyes) };
+  }
+  if (t === 'csoport') return { ...q, elemek: mix ? shuffle(q.elemek) : q.elemek.slice() };
+  return { ...q, valaszok: mix ? shuffle(q.valaszok) : q.valaszok.slice() };
 }
+function emptyAnswer(q) {
+  const t = typeOf(q);
+  if (t === 'egy') return null;
+  return (t === 'csoport' ? q.elemek : q.valaszok).map(() => null);
+}
+function isAnswered(q, a) { return typeOf(q) === 'egy' ? a !== null : a.some(x => x !== null); }
+function maxPoints(q) { const t = typeOf(q); return t === 'egy' ? 1 : t === 'csoport' ? q.elemek.length : q.valaszok.length; }
 
-function startTest(id, fixedQuestions) {
-  const doShuffle = $('#set-shuffle').checked;
+function startTest(id, fixed) {
+  const mix = $('#set-shuffle').checked;
   let qs;
-  if (fixedQuestions) {
-    qs = fixedQuestions;
-  } else {
+  if (fixed) qs = fixed;
+  else {
+    const lecs = id === 'ALL' ? DATA.eloadasok : DATA.eloadasok.filter(e => e.id === id);
+    qs = [];
+    lecs.forEach(e => e.kerdesek.forEach(q => qs.push({ ...q, src: e.cim })));
+    const ft = $('#set-type').value;
+    if (ft !== 'all') qs = qs.filter(q => typeOf(q) === ft);
+    if (!qs.length) { alert('Ebben az előadásban nincs ilyen típusú kérdés.'); return; }
+    if (mix) qs = shuffle(qs);
     const count = +$('#set-count').value;
-    qs = buildPool(id);
-    if (doShuffle) qs = shuffle(qs);
     if (count > 0) qs = qs.slice(0, count);
   }
-  qs = qs.map(q => ({
-    kerdes: q.kerdes, src: q.src,
-    valaszok: (doShuffle ? shuffle(q.valaszok) : q.valaszok.slice()),
-  }));
-  const title = id === 'ALL' ? 'Összes előadás' : DATA.eloadasok.find(e => e.id === id).cim;
+  qs = qs.map(q => prepare(q, mix));
   T = {
-    id, title, qs, cur: 0,
-    marks: qs.map(q => q.valaszok.map(() => null)),   // 'T' | 'F' | null
-    timeLimit: $('#set-timer').checked ? qs.length * 30 : 0,
+    id, title: id === 'ALL' ? 'Összes előadás' : DATA.eloadasok.find(e => e.id === id).cim,
+    qs, cur: 0, answers: qs.map(emptyAnswer), sel: null,
+    timeLimit: $('#set-timer').checked ? qs.reduce((s, q) => s + TIME_PER[typeOf(q)], 0) : 0,
     started: Date.now(), finished: false,
   };
   $('#backdrop').classList.add('show');
   document.body.style.overflow = 'hidden';
   renderQuestion();
-  clearInterval(timerId);
-  tick();
-  timerId = setInterval(tick, 500);
+  clearInterval(timerId); tick(); timerId = setInterval(tick, 500);
 }
 
 function tick() {
   if (!T || T.finished) return;
-  const el = $('#m-timer');
-  const used = Math.floor((Date.now() - T.started) / 1000);
+  const el = $('#m-timer'), used = Math.floor((Date.now() - T.started) / 1000);
   if (T.timeLimit) {
     const left = Math.max(0, T.timeLimit - used);
     el.innerHTML = '<span class="tl">Ennyi időd van még a tesztre: </span>' + fmt(left);
     el.classList.toggle('low', left <= 60);
-    if (left <= 0) { finish(true); }
-  } else {
-    el.innerHTML = '<span class="tl">Eltelt idő: </span>' + fmt(used);
-    el.classList.remove('low');
-  }
+    if (left <= 0) finish(true);
+  } else { el.innerHTML = '<span class="tl">Eltelt idő: </span>' + fmt(used); el.classList.remove('low'); }
 }
-const fmt = s => String(Math.floor(s / 60)).padStart(2, '0') + ':' + String(s % 60).padStart(2, '0');
 
-/* ---------------- kérdés megjelenítése ---------------- */
+/* ================= kérdés megjelenítése ================= */
+function go(k) { T.cur = k; T.sel = null; renderQuestion(); $('#backdrop').scrollTop = 0; }
+
 function renderQuestion() {
-  const i = T.cur, q = T.qs[i], m = T.marks[i];
+  const i = T.cur, q = T.qs[i], t = typeOf(q);
   $('#m-title').textContent = 'Kitöltés';
-  const tabs = T.qs.map((_, k) => {
-    const done = T.marks[k].some(x => x);
-    return `<div class="tab ${done ? 'done' : ''} ${k === i ? 'cur' : ''}" data-k="${k}"><span class="sq">${k + 1}</span></div>`;
-  }).join('');
-  const markAll = `<div class="markall">
-      <button class="mk-ok" data-all="T" title="Az összes még ki nem választott elem: helyes">${SVG_CHECK}</button>
-      <button class="mk-no" data-all="F" title="Az összes még ki nem választott elem: helytelen">${SVG_X()}</button>
-      <span>a még ki nem választott elemek megjelölése</span></div>`;
-  const opts = q.valaszok.map((v, j) => `
-      <div class="opt">
-        <button class="box ok ${m[j] === 'T' ? 'on' : ''}" data-j="${j}" data-v="T" title="Helyes">${SVG_CHECK}</button>
-        <button class="box no ${m[j] === 'F' ? 'on' : ''}" data-j="${j}" data-v="F" title="Helytelen">${SVG_X()}</button>
-        <div class="txt">${esc(v[0])}</div>
-      </div>`).join('');
-  const answered = T.marks.filter(mm => mm.some(x => x)).length;
+  const tabs = T.qs.map((qq, k) => `<div class="tab ${isAnswered(qq, T.answers[k]) ? 'done' : ''} ${k === i ? 'cur' : ''}" data-k="${k}"><span class="sq">${k + 1}</span></div>`).join('');
+  const body = t === 'egy' ? bodySingle(q, T.answers[i]) : t === 'csoport' ? bodyGroup(q, T.answers[i]) : bodyTF(q, T.answers[i]);
+  const answered = T.qs.filter((qq, k) => isAnswered(qq, T.answers[k])).length;
   const last = i === T.qs.length - 1;
   $('#m-content').innerHTML = `
     <div class="tabs">${tabs}</div>
     <div class="qbody">
-      <div class="qtop"><div class="qtext">${esc(q.kerdes)}</div><div class="pts">${q.valaszok.length} pont</div></div>
-      <div class="hint">A helyes válaszokat pipával, a helyteleneket piros x-szel kell jelölni!</div>
-      ${markAll}
-      <div class="arrow-down"></div>
-      ${opts}
-      <div class="arrow-up"></div>
-      ${markAll}
+      <div class="qtop"><div class="qtext">${t === 'egy' ? '<span class="req">*</span>' : ''}${esc(q.kerdes)}</div><div class="pts">${maxPoints(q)} pont</div></div>
+      ${body}
     </div>
     <div class="mfoot">
       <div class="left">${answered} / ${T.qs.length} kérdéshez adtál választ</div>
@@ -303,159 +342,218 @@ function renderQuestion() {
       ${last ? '' : '<button class="btn" id="b-next">Tovább</button>'}
       <button class="btn primary" id="b-submit">Beadás</button>
     </div>`;
-
-  document.querySelectorAll('.tab').forEach(t => t.onclick = () => { T.cur = +t.dataset.k; renderQuestion(); });
-  document.querySelectorAll('.box').forEach(b => b.onclick = () => {
-    const j = +b.dataset.j, v = b.dataset.v;
-    m[j] = m[j] === v ? null : v;
-    renderQuestion();
-  });
-  document.querySelectorAll('[data-all]').forEach(b => b.onclick = () => {
-    const v = b.dataset.all;
-    for (let j = 0; j < m.length; j++) if (!m[j]) m[j] = v;
-    renderQuestion();
-  });
-  $('#b-prev').onclick = () => { if (T.cur > 0) { T.cur--; renderQuestion(); } };
-  if (!last) $('#b-next').onclick = () => { T.cur++; renderQuestion(); };
-  $('#b-submit').onclick = () => {
-    const unanswered = T.marks.reduce((s, mm) => s + mm.filter(x => !x).length, 0);
-    const msg = unanswered
-      ? `Még ${unanswered} állítást nem jelöltél meg. Biztosan beadod a tesztet?`
-      : 'Biztosan beadod a tesztet?';
-    if (confirm(msg)) finish(false);
-  };
+  $$('.tab').forEach(el => el.onclick = () => go(+el.dataset.k));
+  $('#b-prev').onclick = () => { if (T.cur > 0) go(T.cur - 1); };
+  if (!last) $('#b-next').onclick = () => go(T.cur + 1);
+  $('#b-submit').onclick = submit;
+  if (t === 'egy') wireSingle(); else if (t === 'csoport') wireGroup(); else wireTF();
 }
 
-/* ---------------- kiértékelés ---------------- */
+/* --- igaz/hamis --- */
+function bodyTF(q, m) {
+  const markAll = `<div class="markall">
+      <button class="mk-ok" data-all="T" title="A még ki nem választott elemek: helyes">${SVG_CHECK}</button>
+      <button class="mk-no" data-all="F" title="A még ki nem választott elemek: helytelen">${SVG_X}</button>
+      <span>a még ki nem választott elemek megjelölése</span></div>`;
+  const opts = q.valaszok.map((v, j) => `
+      <div class="opt">
+        <button class="box ok ${m[j] === 'T' ? 'on' : ''}" data-j="${j}" data-v="T" title="Helyes">${SVG_CHECK}</button>
+        <button class="box no ${m[j] === 'F' ? 'on' : ''}" data-j="${j}" data-v="F" title="Helytelen">${SVG_X}</button>
+        <div class="txt">${esc(v[0])}</div></div>`).join('');
+  return `<div class="hint">A helyes válaszokat pipával, a helyteleneket piros x-szel kell jelölni!</div>
+    ${markAll}<div class="arrow-down"></div>${opts}<div class="arrow-up"></div>${markAll}`;
+}
+function wireTF() {
+  const m = T.answers[T.cur];
+  $$('.box').forEach(b => b.onclick = () => { const j = +b.dataset.j, v = b.dataset.v; m[j] = m[j] === v ? null : v; renderQuestion(); });
+  $$('[data-all]').forEach(b => b.onclick = () => { for (let j = 0; j < m.length; j++) if (!m[j]) m[j] = b.dataset.all; renderQuestion(); });
+}
+
+/* --- egy helyes válasz --- */
+function bodySingle(q, a) {
+  return `<div class="hint">Egy helyes válasz van.</div>` + q.valaszok.map((v, j) =>
+    `<button class="radio ${a === j ? 'on' : ''}" data-j="${j}"><span class="dot"></span><span>${esc(v)}</span></button>`).join('');
+}
+function wireSingle() { $$('.radio').forEach(b => b.onclick = () => { T.answers[T.cur] = +b.dataset.j; renderQuestion(); }); }
+
+/* --- csoportosítás --- */
+function chip(q, k) { return `<div class="chip-i ${T.sel === k ? 'sel' : ''}" data-k="${k}">${esc(q.elemek[k][0])}</div>`; }
+function bodyGroup(q, a) {
+  const all = q.elemek.map((_, k) => k);
+  const pool = all.filter(k => a[k] === null);
+  const groups = q.csoportok.map((g, gi) => `<div class="group ${T.sel !== null ? 'target' : ''}" data-zone="${gi}">
+      <div class="zone-title">${esc(g)}</div>
+      <div class="chips">${all.filter(k => a[k] === gi).map(k => chip(q, k)).join('')}</div></div>`).join('');
+  return `<div class="hint">Húzd az elemeket a megfelelő csoportba! (Vagy koppints egy elemre, majd a csoportra.)</div>
+    <div class="pool" data-zone="pool"><div class="zone-title">Besorolandó elemek (${pool.length})</div>
+      <div class="chips">${pool.length ? pool.map(k => chip(q, k)).join('') : '<span class="empty-hint">Minden elemet besoroltál.</span>'}</div></div>
+    <div class="groups">${groups}</div>`;
+}
+function place(k, zone) {
+  T.answers[T.cur][k] = zone === 'pool' ? null : +zone;
+  T.sel = null;
+  renderQuestion();
+}
+function wireGroup() {
+  $$('[data-zone]').forEach(z => z.addEventListener('click', e => {
+    if (e.target.closest('.chip-i')) return;
+    if (T.sel !== null) place(T.sel, z.dataset.zone);
+  }));
+  $$('.chip-i').forEach(c => c.addEventListener('pointerdown', e => {
+    if (e.button) return;
+    e.preventDefault();
+    const k = +c.dataset.k, sx = e.clientX, sy = e.clientY;
+    let ghost = null, hover = null;
+    try { c.setPointerCapture(e.pointerId); } catch (_) {}
+    const zoneAt = (x, y) => { const el = document.elementFromPoint(x, y); return el && el.closest('[data-zone]'); };
+    const move = ev => {
+      if (!ghost && Math.hypot(ev.clientX - sx, ev.clientY - sy) > 6) {
+        ghost = c.cloneNode(true); ghost.classList.add('ghost'); ghost.classList.remove('sel');
+        document.body.appendChild(ghost); c.classList.add('lift');
+      }
+      if (ghost) {
+        ghost.style.left = ev.clientX + 'px'; ghost.style.top = ev.clientY + 'px';
+        const z = zoneAt(ev.clientX, ev.clientY);
+        if (z !== hover) { hover && hover.classList.remove('hover'); hover = z; hover && hover.classList.add('hover'); }
+      }
+    };
+    const up = ev => {
+      c.removeEventListener('pointermove', move); c.removeEventListener('pointerup', up); c.removeEventListener('pointercancel', up);
+      if (ghost) {
+        ghost.remove();
+        const z = ev.type === 'pointerup' && zoneAt(ev.clientX, ev.clientY);
+        if (z) place(k, z.dataset.zone); else renderQuestion();
+      } else { T.sel = T.sel === k ? null : k; renderQuestion(); }
+    };
+    c.addEventListener('pointermove', move); c.addEventListener('pointerup', up); c.addEventListener('pointercancel', up);
+  }));
+}
+
+function submit() {
+  const un = T.qs.filter((q, k) => !isAnswered(q, T.answers[k])).length;
+  if (confirm(un ? `Még ${un} kérdéshez nem adtál választ. Biztosan beadod a tesztet?` : 'Biztosan beadod a tesztet?')) finish(false);
+}
+
+/* ================= kiértékelés ================= */
 function grade(pct) {
-  if (pct <= 50) return [1, 'elégtelen (1)'];
-  if (pct <= 60) return [2, 'elégséges (2)'];
-  if (pct <= 72) return [3, 'közepes (3)'];
-  if (pct <= 85) return [4, 'jó (4)'];
-  return [5, 'jeles (5)'];
+  if (pct <= 50) return [1, 'Elégtelen (1)'];
+  if (pct <= 60) return [2, 'Elégséges (2)'];
+  if (pct <= 72) return [3, 'Közepes (3)'];
+  if (pct <= 85) return [4, 'Jó (4)'];
+  return [5, 'Jeles (5)'];
 }
-
-function evaluate() {
-  let got = 0, max = 0, fullQ = 0;
-  const per = T.qs.map((q, i) => {
-    let g = 0;
-    const rows = q.valaszok.map((v, j) => {
-      const correct = v[1] ? 'T' : 'F';
-      const mine = T.marks[i][j];
-      const st = !mine ? 'empty' : (mine === correct ? 'good' : 'bad');
-      if (st === 'good') g++;
-      return { text: v[0], correct, mine, st };
-    });
-    got += g; max += rows.length;
-    if (g === rows.length) fullQ++;
-    return { q, rows, g, max: rows.length };
-  });
-  return { per, got, max, fullQ };
+function scoreQ(q, a) {
+  const t = typeOf(q);
+  if (t === 'egy') return a === q.helyes ? 1 : 0;
+  if (t === 'csoport') return q.elemek.filter((e, k) => a[k] === e[1]).length;
+  return q.valaszok.filter((v, j) => a[j] === (v[1] ? 'T' : 'F')).length;
 }
-
 function finish(timeout) {
   if (T.finished) return;
-  T.finished = true;
-  clearInterval(timerId);
+  T.finished = true; clearInterval(timerId);
   T.usedSec = Math.floor((Date.now() - T.started) / 1000);
-  T.result = evaluate();
-  const pct = Math.round(T.result.got / T.result.max * 100);
-  const prev = store('best_' + T.id);
-  if (prev == null || pct > prev) store('best_' + T.id, pct);
-  T.filter = 'all';
+  T.per = T.qs.map((q, i) => ({ q, a: T.answers[i], g: scoreQ(q, T.answers[i]), max: maxPoints(q), i }));
+  T.got = T.per.reduce((s, p) => s + p.g, 0); T.max = T.per.reduce((s, p) => s + p.max, 0);
+  const pct = Math.round(T.got / T.max * 100);
+  const prev = store('best_' + T.id); if (prev == null || pct > prev) store('best_' + T.id, pct);
+  const wrong = T.per.filter(p => p.g < p.max);
+  T.filter = wrong.length ? 'bad' : 'all';
+  T.open = new Set(wrong.map(p => p.i));
   T.timeout = timeout;
   renderResult();
 }
 
-function renderResult() {
-  const R = T.result;
-  const pct = Math.round(R.got / R.max * 100);
-  const [gn, gt] = grade(pct);
-  $('#m-title').textContent = 'Eredmény – ' + T.title;
-  $('#m-timer').textContent = '';
-  const wrongQ = R.per.filter(p => p.g < p.max).length;
-  const counts = { all: R.per.length, bad: wrongQ, good: R.fullQ };
-  const list = R.per
-    .map((p, i) => ({ ...p, i }))
-    .filter(p => T.filter === 'all' || (T.filter === 'bad' ? p.g < p.max : p.g === p.max));
+function detail(p) {
+  const q = p.q, a = p.a, t = typeOf(q);
+  if (t === 'egy') {
+    return q.valaszok.map((v, j) => {
+      const correct = j === q.helyes, mine = j === a;
+      if (correct) return `<div class="ans-ok"><span class="ic g">✓</span><span>${esc(v)}</span><span class="lbl g">${mine ? 'a te válaszod · helyes' : 'helyes válasz'}</span></div>`;
+      if (mine) return `<div class="ans-bad"><span class="ic b">✗</span><span>${esc(v)}</span><span class="lbl b">a te válaszod</span></div>`;
+      return `<div class="ans"><span class="ic e">○</span><span>${esc(v)}</span></div>`;
+    }).join('') + (a === null ? '<span class="note">Nem jelöltél választ.</span>' : '');
+  }
+  if (t === 'csoport') {
+    return q.csoportok.map((g, gi) => `<div class="grp-h">${esc(g)}</div>` +
+      q.elemek.map((e, k) => ({ e, k })).filter(x => x.e[1] === gi).map(({ e, k }) => {
+        const ok = a[k] === gi;
+        const note = ok ? '' : a[k] === null ? '<span class="note">nem soroltad be</span>' : `<span class="note">te ide tetted: ${esc(q.csoportok[a[k]])}</span>`;
+        return `<div class="line"><span class="ic ${ok ? 'g' : 'b'}">${ok ? '✓' : '✗'}</span><span class="txt">${esc(e[0])}${note}</span></div>`;
+      }).join('')).join('');
+  }
+  return q.valaszok.map((v, j) => {
+    const corr = v[1] ? 'T' : 'F', mine = a[j];
+    const st = mine === null ? 'e' : mine === corr ? 'g' : 'b';
+    const note = st === 'b' ? `<span class="note">te ${mine === 'T' ? 'igaznak' : 'hamisnak'} jelölted</span>` : st === 'e' ? '<span class="note gray">nem jelölted</span>' : '';
+    return `<div class="line"><span class="ic ${st}">${st === 'g' ? '✓' : st === 'b' ? '✗' : '○'}</span>
+      <span class="txt">${esc(v[0])}${note}</span><span class="tag ${v[1] ? 't' : 'f'}">${v[1] ? 'Igaz' : 'Hamis'}</span></div>`;
+  }).join('');
+}
 
-  const sym = v => v === 'T' ? '<b class="ok-c">✓</b>' : v === 'F' ? '<b class="no-c">✗</b>' : '<b class="em-c">–</b>';
-  const verdictTxt = { good: 'Jó', bad: 'Rossz', empty: 'Nincs jelölve' };
-  const cards = list.length ? list.map(p => {
-    const cls = p.g === p.max ? 'full' : (p.g === 0 ? 'zero' : 'part');
-    const rows = p.rows.map(r => `
-      <div class="ro ${r.st}">
-        <div class="txt">${esc(r.text)}</div>
-        <div class="col">Te jelölted${sym(r.mine)}</div>
-        <div class="col">Helyes${sym(r.correct)}</div>
-        <div class="verdict ${r.st}">${verdictTxt[r.st]}</div>
-      </div>`).join('');
-    return `<div class="rq">
-      <div class="rq-h"><div class="n">${p.i + 1}.</div>
-        <div class="q">${esc(p.q.kerdes)}${T.id === 'ALL' ? `<span class="src">${esc(p.q.src)}</span>` : ''}</div>
-        <div class="p ${cls}">${p.g} / ${p.max} pont</div></div>
-      ${rows}</div>`;
+function renderResult() {
+  const pct = Math.round(T.got / T.max * 100), [gn, gt] = grade(pct);
+  const full = T.per.filter(p => p.g === p.max).length, bad = T.per.length - full;
+  const col = { 1: '#e53935', 2: '#ef6c00', 3: '#c79100', 4: '#558b2f', 5: '#2e7d32' }[gn];
+  $('#m-title').textContent = 'Eredmény';
+  $('#m-timer').textContent = '';
+  const byType = {};
+  T.per.forEach(p => { const t = typeOf(p.q); byType[t] = byType[t] || [0, 0]; byType[t][0] += p.g; byType[t][1] += p.max; });
+  const list = T.per.filter(p => T.filter === 'all' || (T.filter === 'bad' ? p.g < p.max : p.g === p.max));
+  const rows = list.length ? list.map(p => {
+    const cls = p.g === p.max ? 'full' : p.g === 0 ? 'zero' : 'part';
+    return `<div class="rq ${T.open.has(p.i) ? 'open' : ''}" data-i="${p.i}">
+      <button class="rq-h"><span class="st ${cls}">${cls === 'full' ? '✓' : cls === 'zero' ? '✗' : '!'}</span><span class="n">${p.i + 1}.</span>
+        <span class="q">${esc(p.q.kerdes)}<span class="tt">${TYPE_NAME[typeOf(p.q)]}${T.id === 'ALL' ? ' · ' + esc(p.q.src) : ''}</span></span>
+        <span class="p">${p.g}/${p.max} pont</span><span class="chev">▶</span></button>
+      <div class="rq-b">${detail(p)}</div></div>`;
   }).join('') : '<div class="empty-msg">Nincs ilyen kérdés.</div>';
 
   $('#m-content').innerHTML = `
     ${T.timeout ? '<div style="background:#ffebee;color:#c62828;padding:10px 32px;font-size:14px">Lejárt az idő – a teszt automatikusan beadásra került.</div>' : ''}
-    <div class="res-sum">
-      <div class="stat"><div class="v">${R.got} / ${R.max}</div><div class="l">Pontszám</div></div>
-      <div class="stat"><div class="v grade-${gn}">${pct}%</div><div class="l">Eredmény</div></div>
-      <div class="stat"><div class="v grade-${gn}" style="font-size:20px;padding-top:5px">${gt}</div><div class="l">Érdemjegy (ZH ponthatárok)</div></div>
-      <div class="stat"><div class="v">${R.fullQ} / ${R.per.length}</div><div class="l">Hibátlan kérdés</div></div>
-      <div class="stat"><div class="v">${fmt(T.usedSec)}</div><div class="l">Felhasznált idő</div></div>
+    <div class="rhead">
+      <div class="ring" style="background:conic-gradient(${col} ${pct}%, #ececec 0)"><div><div><b>${pct}%</b><span>eredmény</span></div></div></div>
+      <div class="rinfo">
+        <div class="big">${T.got} / ${T.max} pont</div>
+        <div class="grade c${gn}">${gt}</div>
+        <div class="meta"><span>${full} / ${T.per.length} hibátlan kérdés</span><span>Idő: ${fmt(T.usedSec)}</span><span>${esc(T.title)}</span></div>
+      </div>
     </div>
-    <div class="filters">
-      <button class="chip ${T.filter === 'all' ? 'on' : ''}" data-f="all">Összes kérdés (${counts.all})</button>
-      <button class="chip ${T.filter === 'bad' ? 'on' : ''}" data-f="bad">Elrontott (${counts.bad})</button>
-      <button class="chip ${T.filter === 'good' ? 'on' : ''}" data-f="good">Hibátlan (${counts.good})</button>
+    <div class="typesum">${Object.entries(byType).map(([t, [g, m]]) => `<div>${TYPE_NAME[t]}: <b>${g}/${m}</b></div>`).join('')}</div>
+    <div class="bar">
+      <button class="fchip ${T.filter === 'bad' ? 'on' : ''}" data-f="bad">Elrontott (${bad})</button>
+      <button class="fchip ${T.filter === 'good' ? 'on' : ''}" data-f="good">Hibátlan (${full})</button>
+      <button class="fchip ${T.filter === 'all' ? 'on' : ''}" data-f="all">Összes (${T.per.length})</button>
     </div>
-    <div class="legend">
-      <span><i style="background:#c8e6c9"></i>jól jelölted</span>
-      <span><i style="background:#ffcdd2"></i>rosszul jelölted</span>
-      <span><i style="background:#ffecb3"></i>nem jelölted</span>
-      <span><b class="ok-c">✓</b> = helyes állítás &nbsp; <b class="no-c">✗</b> = helytelen állítás</span>
-    </div>
-    ${cards}
+    <div class="rlist">${rows}</div>
     <div class="mfoot">
       <button class="btn" id="r-menu">Főmenü</button>
       <button class="btn" id="r-again">Új teszt ebből</button>
-      <button class="btn primary" id="r-wrong" ${wrongQ ? '' : 'disabled'}>Elrontottak újra (${wrongQ})</button>
+      <button class="btn primary" id="r-wrong" ${bad ? '' : 'disabled'}>Elrontottak újra (${bad})</button>
     </div>`;
-
-  document.querySelectorAll('[data-f]').forEach(b => b.onclick = () => { T.filter = b.dataset.f; renderResult(); $('#backdrop').scrollTop = 0; });
+  $$('[data-f]').forEach(b => b.onclick = () => { T.filter = b.dataset.f; renderResult(); });
+  $$('.rq-h').forEach(h => h.onclick = () => {
+    const el = h.parentElement, i = +el.dataset.i;
+    T.open.has(i) ? T.open.delete(i) : T.open.add(i); el.classList.toggle('open');
+  });
   $('#r-menu').onclick = closeModal;
   $('#r-again').onclick = () => startTest(T.id);
-  $('#r-wrong').onclick = () => {
-    const wrong = R.per.filter(p => p.g < p.max).map(p => p.q);
-    startTest(T.id, wrong);
-  };
+  $('#r-wrong').onclick = () => startTest(T.id, T.per.filter(p => p.g < p.max).map(p => p.q));
   $('#backdrop').scrollTop = 0;
 }
 
 function closeModal() {
-  clearInterval(timerId);
-  T = null;
-  $('#backdrop').classList.remove('show');
-  $('#modal').classList.remove('full');
-  document.body.style.overflow = '';
-  renderMenu();
+  clearInterval(timerId); T = null;
+  $('#backdrop').classList.remove('show'); $('#modal').classList.remove('full');
+  document.body.style.overflow = ''; renderMenu();
 }
-
-$('#m-close').onclick = () => {
-  if (T && !T.finished && !confirm('Biztosan kilépsz? A kitöltés elvész.')) return;
-  closeModal();
-};
+$('#m-close').onclick = () => { if (T && !T.finished && !confirm('Biztosan kilépsz? A kitöltés elvész.')) return; closeModal(); };
 $('#m-full').onclick = () => $('#modal').classList.toggle('full');
-
 document.addEventListener('keydown', e => {
   if (!T || T.finished) return;
-  if (e.key === 'ArrowRight' && T.cur < T.qs.length - 1) { T.cur++; renderQuestion(); }
-  if (e.key === 'ArrowLeft' && T.cur > 0) { T.cur--; renderQuestion(); }
+  if (e.key === 'ArrowRight' && T.cur < T.qs.length - 1) go(T.cur + 1);
+  if (e.key === 'ArrowLeft' && T.cur > 0) go(T.cur - 1);
 });
 
-const SUBJ = DATA.tantargy || 'Általános Géptan';
 document.title = SUBJ + ' – gyakorló teszt';
 $('#subj-title').textContent = SUBJ + ' – gyakorló tesztek';
 $('#subj-logo').textContent = SUBJ.charAt(0);
