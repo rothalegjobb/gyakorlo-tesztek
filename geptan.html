@@ -256,7 +256,8 @@ const SUBJ = DATA.tantargy || 'Általános Géptan';
 const SVG_CHECK = '<svg width="14" height="14" viewBox="0 0 24 24"><path d="M4 12.5l5 5L20 6.5" fill="none" stroke="#fff" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 const SVG_X = '<svg width="14" height="14" viewBox="0 0 24 24"><path d="M5 5L19 19M19 5L5 19" fill="none" stroke="#e53935" stroke-width="3" stroke-linecap="round"/></svg>';
 const TYPE_NAME = { igazhamis: 'Igaz–hamis', egy: 'Egy helyes válasz', csoport: 'Csoportosítás', tablazat: 'Táblázatkitöltés', abra: 'Ábra részei' };
-const TIME_PER = { igazhamis: 30, egy: 25, csoport: 45, tablazat: 60, abra: 60 };
+const TIME_PER = { igazhamis: 60, egy: 60, csoport: 90, tablazat: 90, abra: 90 };   // kb. 1–1,5 perc / kérdés
+const MIN_TIME = 600;                                                                 // legalább 10 perc
 
 const $ = s => document.querySelector(s);
 const $$ = s => document.querySelectorAll(s);
@@ -342,7 +343,7 @@ function startTest(id, fixed) {
   T = {
     id, title: id === 'ALL' ? 'Összes előadás' : DATA.eloadasok.find(e => e.id === id).cim,
     qs, cur: 0, answers: qs.map(emptyAnswer), sel: null,
-    timeLimit: $('#set-timer').checked ? qs.reduce((s, q) => s + TIME_PER[typeOf(q)], 0) : 0,
+    timeLimit: $('#set-timer').checked ? Math.max(MIN_TIME, qs.reduce((s, q) => s + TIME_PER[typeOf(q)], 0)) : 0,
     started: Date.now(), finished: false,
   };
   $('#backdrop').classList.add('show');
