@@ -150,6 +150,23 @@
   .grp-h{font-size:12px;font-weight:500;color:var(--gray);text-transform:uppercase;letter-spacing:.3px;margin:12px 0 2px}
   .grp-h:first-child{margin-top:2px}
   .empty-msg{padding:30px;text-align:center;color:var(--gray)}
+  /* képek, táblázat, ábra-feliratozás */
+  .qimg{display:block;max-width:100%;max-height:440px;margin:14px auto 4px;border:1px solid #e3e3e3;border-radius:4px;background:#fff;cursor:zoom-in}
+  .qimg.big{max-height:none;cursor:zoom-out}
+  .tblwrap{overflow-x:auto;margin:6px 0 4px;-webkit-overflow-scrolling:touch}
+  table.fill{border-collapse:collapse;width:100%;font-size:14px}
+  table.fill th{background:#f5f5f5;font-weight:500;text-align:left;padding:8px 10px;border:1px solid #d6d6d6;white-space:nowrap}
+  table.fill td{padding:6px 10px;border:1px solid #d6d6d6;vertical-align:middle}
+  table.fill td.blank{background:#fff7f4;padding:4px 6px}
+  table.fill select,.lab select{font:inherit;font-size:14px;padding:5px 6px;border:1px solid #bbb;border-radius:4px;background:#fff;max-width:100%;min-width:90px}
+  table.fill select.set,.lab select.set{border-color:var(--orange);background:#fffaf7}
+  table.fill td.r-ok{background:#e8f5e9} table.fill td.r-bad{background:#ffebee}
+  .cell-note{display:block;font-size:12px;color:var(--red)}
+  .labs{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:8px 16px;margin-top:10px}
+  .lab{display:flex;align-items:center;gap:10px}
+  .lab .num{width:26px;height:26px;border-radius:50%;background:var(--orange);color:#fff;display:grid;place-items:center;font-weight:700;font-size:13px;flex:none}
+  .lab select{flex:1}
+  .rimg{max-width:100%;max-height:300px;display:block;margin:6px 0 8px;border:1px solid #eee;border-radius:4px}
 
   @media (max-width:700px){
     .topbar{padding:12px 14px}.topbar h1{font-size:16px}
@@ -171,6 +188,8 @@
     .typesum,.bar{padding-left:14px;padding-right:14px}
     .rq-h{padding:12px 14px;gap:10px}.rq-b{padding:0 14px 14px 14px}
     .ans-ok,.ans-bad,.ans{grid-template-columns:18px 1fr}.lbl{grid-column:2}
+    table.fill{font-size:12.5px}table.fill th{white-space:normal;padding:6px}table.fill td{padding:5px 6px}table.fill td.blank{padding:3px}
+    table.fill select{min-width:0;width:100%;font-size:12.5px;padding:4px 2px}
   }
 </style>
 </head>
@@ -203,6 +222,8 @@
           <option value="igazhamis">Igaz–hamis jelölés</option>
           <option value="egy">Egy helyes válasz</option>
           <option value="csoport">Csoportosítás</option>
+          <option value="tablazat">Táblázatkitöltés</option>
+          <option value="abra">Ábra részeinek megnevezése</option>
         </select>
       </label>
       <label><input type="checkbox" id="set-timer" checked> Időkorlát</label>
@@ -234,8 +255,8 @@ const SUBJ = DATA.tantargy || 'Általános Géptan';
 
 const SVG_CHECK = '<svg width="14" height="14" viewBox="0 0 24 24"><path d="M4 12.5l5 5L20 6.5" fill="none" stroke="#fff" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 const SVG_X = '<svg width="14" height="14" viewBox="0 0 24 24"><path d="M5 5L19 19M19 5L5 19" fill="none" stroke="#e53935" stroke-width="3" stroke-linecap="round"/></svg>';
-const TYPE_NAME = { igazhamis: 'Igaz–hamis', egy: 'Egy helyes válasz', csoport: 'Csoportosítás' };
-const TIME_PER = { igazhamis: 30, egy: 20, csoport: 45 };
+const TYPE_NAME = { igazhamis: 'Igaz–hamis', egy: 'Egy helyes válasz', csoport: 'Csoportosítás', tablazat: 'Táblázatkitöltés', abra: 'Ábra részei' };
+const TIME_PER = { igazhamis: 30, egy: 25, csoport: 45, tablazat: 60, abra: 60 };
 
 const $ = s => document.querySelector(s);
 const $$ = s => document.querySelectorAll(s);
@@ -271,15 +292,36 @@ function prepare(q, mix) {
     return { ...q, valaszok: order.map(i => q.valaszok[i]), helyes: order.indexOf(q.helyes) };
   }
   if (t === 'csoport') return { ...q, elemek: mix ? shuffle(q.elemek) : q.elemek.slice() };
+  if (t === 'tablazat') return { ...q, blanks: pickBlanks(q) };
+  if (t === 'abra') return { ...q, opciok: [...new Set(q.cimkek.map(c => c[1]).concat(q.extra || []))].sort((a, b) => a.localeCompare(b, 'hu')) };
   return { ...q, valaszok: mix ? shuffle(q.valaszok) : q.valaszok.slice() };
 }
+/* táblázat: minden indításkor más cellák hiányoznak, de soronként legalább egy cella látszik */
+function pickBlanks(q) {
+  const cols = q.oszlopok || q.fejlec.map((_, c) => c);
+  const cells = shuffle(q.sorok.flatMap((row, r) => cols.map(c => [r, c])));
+  const perRow = {}, out = [];
+  for (const [r, c] of cells) {
+    if (out.length >= q.hianyzo) break;
+    if ((perRow[r] || 0) >= q.fejlec.length - 1) continue;
+    perRow[r] = (perRow[r] || 0) + 1; out.push([r, c]);
+  }
+  return out.sort((x, y) => x[0] - y[0] || x[1] - y[1]);
+}
+function colOptions(q, c) { return [...new Set(q.sorok.map(r => r[c]))].sort((a, b) => String(a).localeCompare(String(b), 'hu', { numeric: true })); }
 function emptyAnswer(q) {
   const t = typeOf(q);
   if (t === 'egy') return null;
+  if (t === 'tablazat') return q.blanks.map(() => null);
+  if (t === 'abra') return q.cimkek.map(() => null);
   return (t === 'csoport' ? q.elemek : q.valaszok).map(() => null);
 }
 function isAnswered(q, a) { return typeOf(q) === 'egy' ? a !== null : a.some(x => x !== null); }
-function maxPoints(q) { const t = typeOf(q); return t === 'egy' ? 1 : t === 'csoport' ? q.elemek.length : q.valaszok.length; }
+function maxPoints(q) {
+  const t = typeOf(q);
+  return t === 'egy' ? 1 : t === 'csoport' ? q.elemek.length : t === 'tablazat' ? q.blanks.length : t === 'abra' ? q.cimkek.length : q.valaszok.length;
+}
+const imgHtml = q => q.kep ? `<img class="qimg" src="${q.kep}" alt="ábra" onclick="this.classList.toggle('big')">` : '';
 
 function startTest(id, fixed) {
   const mix = $('#set-shuffle').checked;
@@ -327,7 +369,8 @@ function renderQuestion() {
   const i = T.cur, q = T.qs[i], t = typeOf(q);
   $('#m-title').textContent = 'Kitöltés';
   const tabs = T.qs.map((qq, k) => `<div class="tab ${isAnswered(qq, T.answers[k]) ? 'done' : ''} ${k === i ? 'cur' : ''}" data-k="${k}"><span class="sq">${k + 1}</span></div>`).join('');
-  const body = t === 'egy' ? bodySingle(q, T.answers[i]) : t === 'csoport' ? bodyGroup(q, T.answers[i]) : bodyTF(q, T.answers[i]);
+  const a0 = T.answers[i];
+  const body = imgHtml(q) + (t === 'egy' ? bodySingle(q, a0) : t === 'csoport' ? bodyGroup(q, a0) : t === 'tablazat' ? bodyTable(q, a0) : t === 'abra' ? bodyLabel(q, a0) : bodyTF(q, a0));
   const answered = T.qs.filter((qq, k) => isAnswered(qq, T.answers[k])).length;
   const last = i === T.qs.length - 1;
   $('#m-content').innerHTML = `
@@ -346,7 +389,7 @@ function renderQuestion() {
   $('#b-prev').onclick = () => { if (T.cur > 0) go(T.cur - 1); };
   if (!last) $('#b-next').onclick = () => go(T.cur + 1);
   $('#b-submit').onclick = submit;
-  if (t === 'egy') wireSingle(); else if (t === 'csoport') wireGroup(); else wireTF();
+  if (t === 'egy') wireSingle(); else if (t === 'csoport') wireGroup(); else if (t === 'tablazat' || t === 'abra') wireSelects(); else wireTF();
 }
 
 /* --- igaz/hamis --- */
@@ -375,6 +418,37 @@ function bodySingle(q, a) {
     `<button class="radio ${a === j ? 'on' : ''}" data-j="${j}"><span class="dot"></span><span>${esc(v)}</span></button>`).join('');
 }
 function wireSingle() { $$('.radio').forEach(b => b.onclick = () => { T.answers[T.cur] = +b.dataset.j; renderQuestion(); }); }
+
+/* --- táblázatkitöltés --- */
+function bodyTable(q, a) {
+  const idx = {}; q.blanks.forEach(([r, c], b) => idx[r + '_' + c] = b);
+  const head = q.fejlec.map(h => `<th>${esc(h)}</th>`).join('');
+  const rows = q.sorok.map((row, r) => '<tr>' + row.map((cell, c) => {
+    const b = idx[r + '_' + c];
+    if (b === undefined) return `<td>${esc(cell)}</td>`;
+    const opts = colOptions(q, c).map(o => `<option value="${esc(o)}" ${a[b] === o ? 'selected' : ''}>${esc(o)}</option>`).join('');
+    return `<td class="blank"><select data-b="${b}" class="${a[b] !== null ? 'set' : ''}"><option value="">— válassz —</option>${opts}</select></td>`;
+  }).join('') + '</tr>').join('');
+  return `<div class="hint">Töltsd ki a táblázat hiányzó celláit! (Minden indításkor más cellák hiányoznak.)</div>
+    <div class="tblwrap"><table class="fill"><thead><tr>${head}</tr></thead><tbody>${rows}</tbody></table></div>`;
+}
+/* --- ábra részeinek megnevezése --- */
+function bodyLabel(q, a) {
+  const opts = v => q.opciok.map(o => `<option value="${esc(o)}" ${v === o ? 'selected' : ''}>${esc(o)}</option>`).join('');
+  return `<div class="hint">Nevezd meg az ábrán számmal jelölt részeket!</div>
+    <div class="labs">${q.cimkek.map((c, k) => `<label class="lab"><span class="num">${c[0]}</span>
+      <select data-b="${k}" class="${a[k] !== null ? 'set' : ''}"><option value="">— válassz —</option>${opts(a[k])}</select></label>`).join('')}</div>`;
+}
+function wireSelects() {
+  const a = T.answers[T.cur];
+  $$('select[data-b]').forEach(sel => sel.onchange = () => {
+    a[+sel.dataset.b] = sel.value === '' ? null : sel.value;
+    sel.classList.toggle('set', sel.value !== '');
+    const done = T.qs.filter((qq, k) => isAnswered(qq, T.answers[k])).length;
+    $$('.tab')[T.cur].classList.toggle('done', isAnswered(T.qs[T.cur], a));
+    $('.mfoot .left').textContent = `${done} / ${T.qs.length} kérdéshez adtál választ`;
+  });
+}
 
 /* --- csoportosítás --- */
 function chip(q, k) { return `<div class="chip-i ${T.sel === k ? 'sel' : ''}" data-k="${k}">${esc(q.elemek[k][0])}</div>`; }
@@ -446,6 +520,8 @@ function scoreQ(q, a) {
   const t = typeOf(q);
   if (t === 'egy') return a === q.helyes ? 1 : 0;
   if (t === 'csoport') return q.elemek.filter((e, k) => a[k] === e[1]).length;
+  if (t === 'tablazat') return q.blanks.filter(([r, c], b) => a[b] === q.sorok[r][c]).length;
+  if (t === 'abra') return q.cimkek.filter((c, k) => a[k] === c[1]).length;
   return q.valaszok.filter((v, j) => a[j] === (v[1] ? 'T' : 'F')).length;
 }
 function finish(timeout) {
@@ -463,8 +539,26 @@ function finish(timeout) {
   renderResult();
 }
 
-function detail(p) {
+function detail(p) { return (p.q.kep ? `<img class="rimg" src="${p.q.kep}" alt="ábra">` : '') + detailBody(p); }
+function detailBody(p) {
   const q = p.q, a = p.a, t = typeOf(q);
+  if (t === 'tablazat') {
+    const idx = {}; q.blanks.forEach(([r, c], b) => idx[r + '_' + c] = b);
+    const rows = q.sorok.map((row, r) => '<tr>' + row.map((cell, c) => {
+      const b = idx[r + '_' + c];
+      if (b === undefined) return `<td>${esc(cell)}</td>`;
+      const ok = a[b] === cell;
+      return `<td class="${ok ? 'r-ok' : 'r-bad'}"><b>${esc(cell)}</b>${ok ? '' : `<span class="cell-note">${a[b] === null ? 'nem töltötted ki' : 'te: ' + esc(a[b])}</span>`}</td>`;
+    }).join('') + '</tr>').join('');
+    return `<div class="tblwrap"><table class="fill"><thead><tr>${q.fejlec.map(h => `<th>${esc(h)}</th>`).join('')}</tr></thead><tbody>${rows}</tbody></table></div>`;
+  }
+  if (t === 'abra') {
+    return q.cimkek.map((c, k) => {
+      const ok = a[k] === c[1];
+      const note = ok ? '' : a[k] === null ? '<span class="note">nem válaszoltál</span>' : `<span class="note">te: ${esc(a[k])}</span>`;
+      return `<div class="line"><span class="ic ${ok ? 'g' : 'b'}">${ok ? '✓' : '✗'}</span><span class="txt"><b>${c[0]}.</b> ${esc(c[1])}${note}</span></div>`;
+    }).join('');
+  }
   if (t === 'egy') {
     return q.valaszok.map((v, j) => {
       const correct = j === q.helyes, mine = j === a;
