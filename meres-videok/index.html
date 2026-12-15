@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="hu">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Méréstechnika oktatóvideók</title>
+<meta name="claude:search" content="Videótár a Méréstechnika kollokvium 43 tételéhez: tételenként egy-egy feliratos oktatóvideó a definíciókkal, képletekkel és ábrákkal. A felső lejátszóban megy a kiválasztott videó, alatta a tételek listája számmal, címmel és hosszal; a megnézett tételek pipát kapnak. Tanulási segédlet, videós jegyzet, vizsgafelkészítő.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;600&family=Inter:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0b1726);--ink:light-dark(#10223a,#e8f0fa);--soft:light-dark(#5a6b82,#9fb2c9);--sky:#4fb3e8;--band:light-dark(#4fb3e8,#123250);--acc:#ff7a1a;--card:light-dark(#f2f7fb,#132538);--line:light-dark(#dbe6ef,#21384f)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2{font-family:Outfit,Inter,sans-serif;font-weight:600;line-height:1.05;margin:0}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+.top{background:var(--band);color:light-dark(#10223a,#e8f0fa);padding:22px 16px 26px}
+.wrap{max-width:1240px;margin:0 auto}
+.top h1{font-size:clamp(28px,4vw,44px)}
+.top p{margin:6px 0 18px;max-width:70ch}
+.stage{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:20px;align-items:start}
+video{width:100%;aspect-ratio:16/9;background:#000;border-radius:8px;display:block}
+.now{background:light-dark(#ffffffcc,#0b1726cc);border-radius:8px;padding:16px}
+.now .n{font-family:Outfit,sans-serif;font-size:52px;font-weight:600;color:var(--acc);line-height:1}
+.now h2{font-size:22px;margin:8px 0 6px}
+.now .d{color:var(--soft);font-size:14px}
+.nav{display:flex;gap:10px;margin-top:14px}
+button{font:600 15px Inter,sans-serif;min-height:44px;padding:0 16px;border-radius:6px;border:2px solid var(--ink);background:transparent;color:var(--ink);cursor:pointer}
+button.p{background:var(--acc);border-color:var(--acc);color:#10223a}
+button:focus-visible,.it:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+@media(max-width:800px){.stage{grid-template-columns:minmax(0,1fr)}}
+</style>
+<header class="top"><div class="wrap">
+<h1>Méréstechnika oktatóvideók</h1>
+<p>Tételenként egy feliratos videó a definíciókkal, képletekkel és ábrákkal. Ha valamit tovább olvasnál, állítsd meg nyugodtan.</p>
+<div class="stage">
+<video id="v" controls playsinline preload="metadata"></video>
+<div class="now"><div class="n" id="nn"></div><h2 id="nt"></h2><div class="d" id="nd"></div>
+<div class="nav"><button id="prev">← Előző</button><button class="p" id="next">Következő →</button></div></div>
+</div></div></header>
+
+<style>
+.list{padding:26px 16px 50px}
+.list h2{font-size:28px;margin-bottom:6px}
+.list .sub{color:var(--soft);margin:0 0 16px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:10px}
+.it{display:flex;gap:12px;align-items:center;text-align:left;background:var(--card);border:2px solid transparent;border-radius:8px;padding:10px 12px;min-height:64px;cursor:pointer;color:var(--ink);font:15px/1.3 Inter,sans-serif;width:100%}
+.it .k{font:600 22px Outfit,sans-serif;width:40px;flex:none;color:var(--sky)}
+.it .t{flex:1}
+.it .m{font-size:13px;color:var(--soft);flex:none;text-align:right}
+.it.on{border-color:var(--acc)}
+.it.seen .k::after{content:" ✓";color:var(--acc);font-size:16px}
+</style>
+<section class="list"><div class="wrap">
+<h2>A 43 tétel</h2>
+<p class="sub" id="prog"></p>
+<div class="grid" id="g"></div>
+</div></section>
+
+<script>
+{
+const D=[[1,"A mérés, fizikai mennyiség, kézi/automatikus mérés, metrológia",128],[5,"Az SI mértékegységrendszer felépítése, jellemzői, alapfogalmai",262],[6,"Valódi és helyes érték, a mérési hibák csoportosítása",222],[7,"Információ és jel, a jelek osztályozása, példák",139],[8,"Determinisztikus jelek, a szinuszos jel jellemzői",148],[9,"A mérési módszerek csoportosítása",52],[10,"Az analóg és a digitális mérési módszer",156],[11,"Mérési módszerek példákkal (összehasonlítás módja, menete, etalon)",182],[12,"A mérés folyamata, a mérőeszköz felépítése, alapfogalmak",135],[13,"A mérőeszközök csoportosítása, a mérőműszerek osztályozása",70],[14,"A mérőműszerek jellemzői",255],[15,"Az elektromechanikus mérőműszer",121],[16,"A Deprez-műszer, áram- és feszültségmérés, galvanométer",114],[18,"A multiméter, a digitális multiméter vázlata",85],[19,"Mérőrendszerek (adatgyűjtő rendszerek) kialakítása",46],[20,"Mérőhidak, a Wheatstone-híd",102],[21,"Mérés oszcilloszkóppal: feszültség, frekvencia, fázisszög",68],[22,"Az érzékelő feladata, nemvillamos mennyiség villamos jellé alakítása",84],[23,"Az érzékelők statikus karakterisztikája",89],[24,"Az érzékelők dinamikus karakterisztikája",66],[25,"Hőmérsékletmérés, ellenállás-hőmérők, a fémes ellenállás-hőmérő",145],[26,"A fémes ellenállás-hőmérő alkalmazása, alapkapcsolásai",47],[27,"Termisztorok, az NTC termisztor",75],[28,"A hőelem, Seebeck-hatás, hőelemtípusok",130],[29,"A hőelemes hőmérsékletmérés három elvi kapcsolása",75],[30,"Érzékelő kiválasztása; ideális, tok nélküli és tokozott érzékelő",71],[31,"A nyúlásmérő bélyeg, gauge-faktor, felépítés",76],[32,"A nyúlásmérő bélyegek alkalmazása",46],[33,"Hídkapcsolások nyúlásmérő bélyeggel, a hőmérsékleti hiba kiküszöbölése",100],[34,"A kapacitív átalakító",71],[35,"Az induktív átalakító, osztályozása, differenciál-transzformátor",141],[37,"Az analóg távadó, egységes jelek, áramjelek tartománya",66],[38,"Áramtávadók négy-, három- és kétvezetékes csatlakozása",63],[39,"A digitális távadó felépítése",46],[40,"A vezeték nélküli távadó felépítése",43],[41,"Példák szintkapcsolókra",42],[45,"UH-os mérők alkalmazása áramlásmérésnél",57],[47,"A csőrugós (Bourdon-csöves) nyomásmérő",81],[53,"A villamos vezetőképesség mérése",66],[54,"Szintmérés hidrosztatikai nyomás alapján",36],[55,"UH-os mérők alkalmazása szintmérésnél",35],[56,"A mérési eredmények ábrázolása hisztogrammal",91],[57,"A mérési eredmények ábrázolása két adatsor alapján",106]];
+const $=id=>document.getElementById(id);
+const fmt=s=>Math.floor(s/60)+':'+String(s%60).padStart(2,'0');
+const pad=n=>String(n).padStart(2,'0');
+let seen={};try{seen=JSON.parse(localStorage.getItem('mt-seen')||'{}')}catch(e){}
+const save=()=>{try{localStorage.setItem('mt-seen',JSON.stringify(seen))}catch(e){}};
+$('g').innerHTML=D.map(([n,t,d])=>`<button class="it" id="i${n}" data-n="${n}"><span class="k">${n}.</span><span class="t">${t}</span><span class="m">${fmt(d)}</span></button>`).join('');
+let cur=0;
+function mark(){D.forEach(([n])=>{const e=$('i'+n);e.classList.toggle('on',n===D[cur][0]);e.classList.toggle('seen',!!seen[n])});
+  const c=Object.keys(seen).length;$('prog').textContent=`${c} / ${D.length} megnézve · összesen kb. ${Math.round(D.reduce((a,x)=>a+x[2],0)/60)} perc`;}
+function show(i,play){cur=(i+D.length)%D.length;const [n,t,d]=D[cur];
+  $('v').src='videos/t'+pad(n)+'.mp4';$('nn').textContent=n+'.';$('nt').textContent=t;$('nd').textContent=fmt(d)+' perc · '+(cur+1)+'. a 43-ból';
+  if(location.hash!=='#t'+n)history.replaceState(null,'','#t'+n);mark();if(play){$('v').play().catch(()=>{})}}
+$('g').addEventListener('click',e=>{const b=e.target.closest('.it');if(!b)return;show(D.findIndex(x=>x[0]==b.dataset.n),true);window.scrollTo({top:0,behavior:'smooth'})});
+$('prev').onclick=()=>show(cur-1,true);$('next').onclick=()=>show(cur+1,true);
+$('v').addEventListener('ended',()=>{seen[D[cur][0]]=1;save();mark()});
+$('v').addEventListener('timeupdate',()=>{const v=$('v');if(v.duration&&v.currentTime>v.duration*0.9&&!seen[D[cur][0]]){seen[D[cur][0]]=1;save();mark()}});
+function fromHash(){const m=location.hash.match(/^#t(\d+)$/);const i=m?D.findIndex(x=>x[0]==+m[1]):-1;show(i<0?0:i,false)}
+window.addEventListener('hashchange',fromHash);fromHash();
+}
+</script>
+</body>
+</html>
