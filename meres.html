@@ -374,13 +374,16 @@ function ekGrade(q, text) {
 let E = null;
 function renderEK() {
   const items = EKSEC.map(s => ({ id: 'E-' + EKSEC.indexOf(s), cim: s, n: EK.filter(x => x.s === s).length })).concat([{ id: 'E-ALL', cim: 'Összes ellenőrző kérdés', n: EK.length }]);
-  $('#ek-list').innerHTML = `<div class="hint" style="text-align:left;margin:14px 20px">A jegyzet „Ellenőrző kérdések, feladatok” diái. Írd le a választ a saját szavaiddal; az ellenőrzés a kulcsfogalmakat keresi (ékezet, ragozás, kis- és nagybetű nem számít), utána megmutatja a mintaválaszt is. <b>Mondatokat értő ellenőrzés (Claude értékel):</b> <a href="https://claude.ai/artifact/Bht9uTvi5AjCtc5LapZ5T8" target="_blank" rel="noopener" style="color:var(--orange)">Claude-os változat megnyitása</a> (bejelentkezés kell).</div>` + items.map((it, i) => {
+  $('#ek-list').innerHTML = `<div class="hint" style="text-align:left;margin:14px 20px">A jegyzet „Ellenőrző kérdések, feladatok” diái. Írd le a választ a saját szavaiddal; az ellenőrzés a kulcsfogalmakat keresi (ékezet, ragozás, kis- és nagybetű nem számít), utána megmutatja a mintaválaszt is.</div>` + items.map((it, i) => {
     const b = store('best_' + it.id);
     return `<div class="lec" data-id="${it.id}"><div class="num">${it.id === 'E-ALL' ? '∑' : i + 1}</div>
       <div class="t"><b>${esc(it.cim)}</b><span>${it.n} kérdés · szöveges válasz</span></div>
       <div class="best">${b != null ? 'Legjobb: ' + b + '%' : ''}</div><button class="btn primary">Kitöltés</button></div>`;
-  }).join('');
-  $$('#ek-list .lec').forEach(el => el.onclick = () => startEK(el.dataset.id));
+  }).join('') + `<a class="lec" href="https://claude.ai/artifact/Bht9uTvi5AjCtc5LapZ5T8" target="_blank" rel="noopener" style="text-decoration:none;color:inherit;background:#fff7f4">
+      <div class="num" style="background:var(--orange)">AI</div>
+      <div class="t"><b>Mondatokat értő ellenőrzés – Claude értékel</b><span>ugyanez a 104 kérdés, de a választ Claude a jelentése alapján értékeli, és szövegesen visszajelez</span><span class="desc">Bárki megnyithatja. A Claude-os értékeléshez Claude-fiókba kell belépni; anélkül ott is a kulcsszavas ellenőrzés működik.</span></div>
+      <span class="btn primary">Megnyitás ↗</span></a>`;
+  $$('#ek-list .lec[data-id]').forEach(el => el.onclick = () => startEK(el.dataset.id));
 }
 function startEK(id, fixed) {
   let qs = fixed || (id === 'E-ALL' ? EK.slice() : EK.filter(x => x.s === EKSEC[+id.slice(2)]));
