@@ -374,7 +374,7 @@ function ekGrade(q, text) {
 let E = null;
 function renderEK() {
   const items = EKSEC.map(s => ({ id: 'E-' + EKSEC.indexOf(s), cim: s, n: EK.filter(x => x.s === s).length })).concat([{ id: 'E-ALL', cim: 'Összes ellenőrző kérdés', n: EK.length }]);
-  $('#ek-list').innerHTML = `<div class="hint" style="text-align:left;margin:14px 20px">A jegyzet „Ellenőrző kérdések, feladatok” diái. Írd le a választ a saját szavaiddal; az ellenőrzés a kulcsfogalmakat keresi (ékezet, ragozás, kis- és nagybetű nem számít), utána megmutatja a mintaválaszt is.</div>` + items.map((it, i) => {
+  $('#ek-list').innerHTML = `<div class="hint" style="text-align:left;margin:14px 20px">A jegyzet „Ellenőrző kérdések, feladatok” diái. Írd le a választ a saját szavaiddal; az ellenőrzés a kulcsfogalmakat keresi (ékezet, ragozás, kis- és nagybetű nem számít), utána megmutatja a mintaválaszt is. <b>Mondatokat értő ellenőrzés (Claude értékel):</b> <a href="https://claude.ai/artifact/Bht9uTvi5AjCtc5LapZ5T8" target="_blank" rel="noopener" style="color:var(--orange)">Claude-os változat megnyitása</a> (bejelentkezés kell).</div>` + items.map((it, i) => {
     const b = store('best_' + it.id);
     return `<div class="lec" data-id="${it.id}"><div class="num">${it.id === 'E-ALL' ? '∑' : i + 1}</div>
       <div class="t"><b>${esc(it.cim)}</b><span>${it.n} kérdés · szöveges válasz</span></div>
