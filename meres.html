@@ -31,6 +31,9 @@
   .lec .t span{color:var(--gray);font-size:13px}
   .lec .t span.desc{display:block;margin-top:3px;font-size:12.5px;line-height:1.35;color:#8a8a8a}
   .badge{display:inline-block;background:#fff3e0;color:#e65100;border:1px solid #ffcc80;font-size:11px;font-weight:500;padding:1px 7px;border-radius:10px;margin-left:8px;vertical-align:1px}
+  .vtabs{display:flex;border-bottom:1px solid #eee;background:#f5f5f5;border-radius:6px 6px 0 0}
+  .vt{flex:1;font:inherit;font-size:16px;padding:14px 20px;border:0;border-bottom:3px solid transparent;background:none;cursor:pointer;color:var(--gray)}
+  .vt.on{color:inherit;font-weight:500;border-bottom-color:var(--dark);background:#fff}
   .lec .best{font-size:12px;color:var(--gray);text-align:right;min-width:90px}
   .btn{background:#e0e0e0;border:none;border-radius:3px;padding:9px 14px;font-size:13px;font-weight:500;letter-spacing:.3px;text-transform:uppercase;cursor:pointer}
   .btn:hover{background:#d0d0d0}
@@ -200,7 +203,7 @@
   <div class="logo" id="subj-logo">G</div>
   <div>
     <h1 id="subj-title">Gyakorló tesztek</h1>
-    <small>Válassz egy tételt, és kezdődhet a kitöltés</small>
+    <small>Válassz egy tételt vagy a Beugró fület, és kezdődhet a kitöltés</small>
   </div>
   <a class="back" href="index.html">← Tantárgyak</a>
 </div>
@@ -233,8 +236,9 @@
   </div>
 
   <div class="panel">
-    <h2>Tételek</h2>
+    <div class="vtabs"><button class="vt on" data-v="tetel">Tételek</button><button class="vt" data-v="beugro">Beugró</button></div>
     <div id="lec-list"></div>
+    <div id="beu-list" hidden></div>
   </div>
 </div>
 
@@ -286,6 +290,57 @@ function renderMenu() {
   $$('.lec').forEach(el => el.onclick = () => startTest(el.dataset.id));
 }
 
+/* ================= beugró ================= */
+const PREF = [['10^18','exa','E'],['10^15','peta','P'],['10^12','tera','T'],['10^9','giga','G'],['10^6','mega','M'],['10^3','kilo','k'],['10^2','hekto','h'],['10^1','deka','da'],
+  ['10^-1','deci','d'],['10^-2','centi','c'],['10^-3','milli','m'],['10^-6','mikro','µ'],['10^-9','nano','n'],['10^-12','piko','p'],['10^-15','femto','f'],['10^-18','atto','a']];
+const SIU = [['hosszúság','l','méter','m'],['tömeg','m','kilogramm','kg'],['idő','t','szekundum','s'],['elektromos áramerősség','I','amper','A'],
+  ['termodinamikai hőmérséklet','T','kelvin','K'],['anyagmennyiség','n','mól','mol'],['fényerősség','Iᵥ','kandela','cd']];
+const BEU = [
+  { id: 'B-PREF', num: '10ⁿ', cim: 'Decimális prefixumok', leiras: 'exa … deka és deci … atto: név, jel és szorzó (16 prefixum)' },
+  { id: 'B-SI', num: 'SI', cim: 'Az SI alapegységei', leiras: 'a 7 alapmennyiség: név, jel, mértékegység és jele' },
+  { id: 'B-ALL', num: '∑', cim: 'Beugró vegyesen', leiras: 'mindkét táblázat kérdései véletlen sorrendben' },
+];
+const az = w => (/^[aáeéiíoóöőuúüű]/i.test(w) ? 'az ' : 'a ') + w;
+const Az = w => { const x = az(w); return x[0].toUpperCase() + x.slice(1); };
+function mkQ(kerdes, rows, col, right) {
+  const others = shuffle([...new Set(rows.map(r => r[col]).filter(v => v !== right))]).slice(0, 3);
+  const valaszok = shuffle([right, ...others]);
+  return { tipus: 'egy', kerdes, valaszok, helyes: valaszok.indexOf(right) };
+}
+function genBeugro(id) {
+  const P = [], S = [];
+  PREF.forEach(r => {
+    const [sz, nev, jel] = r;
+    P.push({ ...mkQ(`Mi ${az(nev)} prefixum jele?`, PREF, 2, jel), src: 'Decimális prefixumok' });
+    P.push({ ...mkQ(`Mekkora szorzót jelent ${az(nev)} prefixum?`, PREF, 0, sz), src: 'Decimális prefixumok' });
+    P.push({ ...mkQ(`Melyik prefixum jele: ${jel}?`, PREF, 1, nev), src: 'Decimális prefixumok' });
+    P.push({ ...mkQ(`Melyik prefixum szorzója ${sz}?`, PREF, 1, nev), src: 'Decimális prefixumok' });
+  });
+  SIU.forEach(r => {
+    const [m, j, e, ej] = r;
+    S.push({ ...mkQ(`Mi ${az(m)} jele?`, SIU, 1, j), src: 'Az SI alapegységei' });
+    S.push({ ...mkQ(`Mi ${az(m)} SI-alapegysége (mértékegysége)?`, SIU, 2, e), src: 'Az SI alapegységei' });
+    S.push({ ...mkQ(`Mi ${az(e)} mértékegység jele?`, SIU, 3, ej), src: 'Az SI alapegységei' });
+    S.push({ ...mkQ(`Melyik mennyiség SI-alapegysége ${az(e)}?`, SIU, 0, m), src: 'Az SI alapegységei' });
+    S.push({ ...mkQ(`Melyik alapmennyiség jele: ${j}?`, SIU, 0, m), src: 'Az SI alapegységei' });
+  });
+  return shuffle(id === 'B-PREF' ? P : id === 'B-SI' ? S : P.concat(S));
+}
+function renderBeugro() {
+  $('#beu-list').innerHTML = BEU.map(it => {
+    const n = genBeugro(it.id).length, b = store('best_' + it.id);
+    return `<div class="lec" data-id="${it.id}"><div class="num">${it.num}</div>
+      <div class="t"><b>${esc(it.cim)}</b><span>${n} kérdés · mindig véletlen sorrendben</span><span class="desc">${esc(it.leiras)}</span></div>
+      <div class="best">${b != null ? 'Legjobb: ' + b + '%' : ''}</div><button class="btn primary">Kitöltés</button></div>`;
+  }).join('');
+  $$('#beu-list .lec').forEach(el => el.onclick = () => startTest(el.dataset.id));
+}
+function showView(v) {
+  $$('.vt').forEach(b => b.classList.toggle('on', b.dataset.v === v));
+  $('#lec-list').hidden = v !== 'tetel'; $('#beu-list').hidden = v !== 'beugro';
+  const h = v === 'beugro' ? '#beugro' : ''; if (location.hash !== h) history.replaceState(null, '', location.pathname + h);
+}
+
 /* ================= teszt indítása ================= */
 function prepare(q, mix) {
   const t = typeOf(q);
@@ -326,7 +381,9 @@ function maxPoints(q) {
 const imgHtml = q => q.kep ? `<img class="qimg" src="${q.kep}" alt="ábra" onclick="this.classList.toggle('big')">` : '';
 
 function startTest(id, fixed) {
-  const mix = $('#set-shuffle').checked;
+  const isB = String(id).startsWith('B-');
+  if (isB && !fixed) fixed = genBeugro(id);
+  const mix = isB || $('#set-shuffle').checked;
   let qs;
   if (fixed) qs = fixed;
   else {
@@ -342,7 +399,7 @@ function startTest(id, fixed) {
   }
   qs = qs.map(q => prepare(q, mix));
   T = {
-    id, title: id === 'ALL' ? 'Összes tétel' : DATA.eloadasok.find(e => e.id === id).cim,
+    id, title: id === 'ALL' ? 'Összes tétel' : isB ? 'Beugró: ' + BEU.find(b => b.id === id).cim : DATA.eloadasok.find(e => e.id === id).cim,
     qs, cur: 0, answers: qs.map(emptyAnswer), sel: null,
     timeLimit: $('#set-timer').checked ? Math.max(MIN_TIME, qs.reduce((s, q) => s + TIME_PER[typeOf(q)], 0)) : 0,
     started: Date.now(), finished: false,
@@ -599,7 +656,7 @@ function renderResult() {
     const cls = p.g === p.max ? 'full' : p.g === 0 ? 'zero' : 'part';
     return `<div class="rq ${T.open.has(p.i) ? 'open' : ''}" data-i="${p.i}">
       <button class="rq-h"><span class="st ${cls}">${cls === 'full' ? '✓' : cls === 'zero' ? '✗' : '!'}</span><span class="n">${p.i + 1}.</span>
-        <span class="q">${esc(p.q.kerdes)}<span class="tt">${TYPE_NAME[typeOf(p.q)]}${T.id === 'ALL' ? ' · ' + esc(p.q.src) : ''}</span></span>
+        <span class="q">${esc(p.q.kerdes)}<span class="tt">${TYPE_NAME[typeOf(p.q)]}${T.id === 'ALL' || T.id === 'B-ALL' ? ' · ' + esc(p.q.src) : ''}</span></span>
         <span class="p">${p.g}/${p.max} pont</span><span class="chev">▶</span></button>
       <div class="rq-b">${detail(p)}</div></div>`;
   }).join('') : '<div class="empty-msg">Nincs ilyen kérdés.</div>';
@@ -640,7 +697,7 @@ function renderResult() {
 function closeModal() {
   clearInterval(timerId); T = null;
   $('#backdrop').classList.remove('show'); $('#modal').classList.remove('full');
-  document.body.style.overflow = ''; renderMenu();
+  document.body.style.overflow = ''; renderMenu(); renderBeugro();
 }
 $('#m-close').onclick = () => { if (T && !T.finished && !confirm('Biztosan kilépsz? A kitöltés elvész.')) return; closeModal(); };
 $('#m-full').onclick = () => $('#modal').classList.toggle('full');
@@ -653,7 +710,9 @@ document.addEventListener('keydown', e => {
 document.title = SUBJ + ' – gyakorló teszt';
 $('#subj-title').textContent = SUBJ + ' – gyakorló tesztek';
 $('#subj-logo').textContent = SUBJ.charAt(0);
-renderMenu();
+renderMenu(); renderBeugro();
+$$('.vt').forEach(b => b.onclick = () => showView(b.dataset.v));
+showView(location.hash === '#beugro' ? 'beugro' : 'tetel');
 </script>
 </body>
 </html>
